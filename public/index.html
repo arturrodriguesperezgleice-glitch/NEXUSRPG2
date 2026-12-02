@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-br"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Mesa Virtual (teste)</title>
+<title>Mesa Virtual</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#14100d;--pan:#241b14;--ln:#4a3a2a;--tx:#ecdcb8;--br:#c39a45;--em:#c4552d}
@@ -99,6 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .it>iframe.m{border:0}
 #fv{z-index:14}#fv .pn{max-height:92vh;width:min(460px,94%)}#fvq{margin-bottom:8px}.fi{display:block;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid var(--ln);border-radius:8px;background:#0003}.fi small{display:block;opacity:.75;font-size:12px}.fk b{color:var(--br);font:700 12px Cinzel,serif;text-transform:uppercase}.fk p{margin:2px 0 10px;white-space:pre-wrap;line-height:1.4}
 .tpm{position:absolute;width:70px;height:70px;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:52px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 6px #7af)}.tpm i{position:absolute;right:-2px;bottom:-2px;font:700 11px sans-serif;font-style:normal;background:#000b;color:#fff;border-radius:8px;padding:1px 5px}.tpi{width:auto;height:auto;transform:translate(-50%,0)}.tpi i{position:static;font-size:12px}
+.fk label{display:grid;gap:3px;margin:8px 0;font-size:13px}.fk input,.fk textarea{background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:8px;font:inherit;width:100%}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="vp"><div id="world">
@@ -136,9 +137,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 <label>Assinatura (seu nome)<input type="text" id="hcn" maxlength="20" autocomplete="off"></label></div>
 <button class="mb" id="hcs" style="margin-top:12px">✍️ Assinar</button><button class="mb" id="hcr2" style="margin-top:8px">Recusar</button>
 <p class="hint">Vale até o mestre desligar o botão (ou você rescindir, ou ligar o modo leve). Sua internet só é usada quando a do mestre engasga, e nunca acima da porcentagem escolhida.</p></div></div>
-<div id="fv" hidden><div class="pn"><header><button class="sq" id="fvx" aria-label="Fechar">✕</button><h2>Vincular ficha</h2></header>
-<input type="text" id="fvq" placeholder="Buscar ficha…" autocomplete="off"><div id="fvl"></div>
-<p class="hint">As fichas vêm do site (hub). O token recebe o nome, vida, PE, sanidade e CA cadastrados em Personagem.</p></div></div>
 <div id="ap" hidden>
   <header><div class="chips" id="atabs"><button data-k="sfx" class="on">🔊 Efeitos sonoros</button><button data-k="mus">🎵 Música</button></div><button class="sq" id="ax" aria-label="Fechar">✕</button></header>
   <div class="arow"><button class="ab" id="amu" title="Silenciar só para mim"></button><input type="range" id="avol" min="0" max="1" step="0.01" title="Meu volume"><button class="ab" id="astop" title="Parar tudo desta aba (para todos)">⏹ Tudo</button></div>
@@ -191,7 +189,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <input type="text" id="inPlayerName" maxlength="20" placeholder="Jogador" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
       </label>
       <label style="font-size:13px">Link de convite do mestre (ou código da sala):
-        <input type="text" id="inInvite" placeholder="https://.../vtt/?sala=abc123 ou abc123" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
+        <input type="text" id="inInvite" placeholder="https://.../?sala=abc123 ou abc123" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
       </label>
       <button type="button" class="mb" id="btnGoPlayer" style="background:var(--br);color:#14100d;font-weight:700;text-align:center">Entrar como Player</button>
     </div>
@@ -201,7 +199,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div id="pop" hidden><div class="pn">
   <header><button class="sq" id="px" aria-label="Fechar">✕</button><button class="sq" id="pb" hidden aria-label="Voltar">‹</button><h2 id="pt">Menu</h2></header>
-  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" id="mvf" style="margin-top:8px" title="Ligar uma ficha do site a um token">🔗 Vincular ficha</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p><button class="mb" id="mhub" style="margin-top:8px">🏠 Voltar ao hub</button></section>
+  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
   <section id="v-perm" hidden>
     <label class="ck"><input type="checkbox" data-p="mv"> Jogadores movem tokens e montarias</label>
     <label class="ck"><input type="checkbox" data-p="dr"> Jogadores desenham no mapa</label>
@@ -228,7 +226,7 @@ const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2
 const LAYERS=[['mapa','Mapa'],['prop','Prop'],['montaria','Montaria'],['token','Token'],['nota','Nota']];
 const SIZE={mapa:2000,prop:140,montaria:70,token:70,nota:320};
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
-const QS=new URLSearchParams(location.search), CAMP=QS.get('campanha')||'';
+const QS=new URLSearchParams(location.search);
 const parseRoom=raw=>{
   const v=String(raw||'').trim();
   if(!v)return '';
@@ -266,12 +264,7 @@ const roleChoice=await new Promise(resolve=>{
   };
 });
 const host=roleChoice.host, HOST_PASS=roleChoice.pass;
-if(host){ // o mapa só abre a partir de uma campanha criada no site (hub)
-  let ok=false;
-  if(CAMP){try{const r=await fetch('/api/campanha/'+encodeURIComponent(CAMP),{cache:'no-store'});ok=r.ok;if(ok){const c=await r.json();document.title=c.nome+' · Mesa Virtual'}}catch{}}
-  if(!ok){location.replace('/campanha');await new Promise(()=>{})}
-}
-let ROOM=host?(localStorage['vttRoom:'+CAMP]||=rnd(6)):roleChoice.room, KEY=host?(localStorage['vttKey:'+CAMP]||=rnd(16)):'';
+let ROOM=host?(localStorage['vttRoom']||=rnd(6)):roleChoice.room, KEY=host?(localStorage['vttKey']||=rnd(16)):'';
 let NAME=roleChoice.name;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=()=>S.perm||{mv:1,dr:0,up:0}, cmOf=id=>(S.cm||[]).includes(id), gm=()=>host||cmOf(myId);
@@ -333,16 +326,16 @@ const idbStore={
   list:()=>tx('assets','readonly',s=>s.getAll()),get:id=>tx('assets','readonly',s=>s.get(id)),
   put:f=>tx('assets','readwrite',s=>s.put({id:uid()+uid(),name:f.name.replace(/\.[^.]+$/,''),mime:f.type,blob:f})),
   del:id=>tx('assets','readwrite',s=>s.delete(id)),
-  load:()=>tx('kv','readonly',s=>s.get('scene:'+CAMP)),save:v=>tx('kv','readwrite',s=>s.put(v,'scene:'+CAMP))
+  load:()=>tx('kv','readonly',s=>s.get('scene')),save:v=>tx('kv','readwrite',s=>s.put(v,'scene'))
 };
 const store=host&&FS?fsStore:idbStore;
 if(host&&FS){
-  const saved=await tx('kv','readonly',s=>s.get('dir:'+CAMP)).catch(()=>null);
+  const saved=await tx('kv','readonly',s=>s.get('dir')).catch(()=>null);
   await new Promise(ok=>{
     $('#gate').hidden=false;$('#gb').textContent=saved?'Reabrir pasta "'+saved.name+'"':'Escolher pasta';$('#gx').hidden=!saved;
     const go=async pick=>{try{
       let h=pick?null:saved;if(h&&await h.requestPermission({mode:'readwrite'})!=='granted')h=null;
-      h||=await showDirectoryPicker({mode:'readwrite'});dir=h;await tx('kv','readwrite',s=>s.put(h,'dir:'+CAMP));$('#gate').hidden=true;ok()}catch(e){if(e.name!=='AbortError')$('#gerr').textContent=e.name+': '+e.message+' — escolha uma subpasta nova (ex.: Downloads/MesaRPG), não a pasta Downloads em si.'}};
+      h||=await showDirectoryPicker({mode:'readwrite'});dir=h;await tx('kv','readwrite',s=>s.put(h,'dir'));$('#gate').hidden=true;ok()}catch(e){if(e.name!=='AbortError')$('#gerr').textContent=e.name+': '+e.message+' — escolha uma subpasta nova (ex.: Downloads/MesaRPG), não a pasta Downloads em si.'}};
     $('#gb').onclick=()=>go(!saved);$('#gx').onclick=()=>go(true);
   });
 }
@@ -1246,7 +1239,6 @@ function applyP(i,p,h){for(const k in p){
   if(NUM.includes(k))i[k]=Math.max(0,Math.min(9999,Math.floor(+p[k]||0)));
   else if(k==='k'&&(h||i.l!=='mapa'))i.k=p.k?1:0;
   else if(k==='lt')i.lt=['a','f'].includes(p.lt)?p.lt:'';
-  else if(k==='fi')i.fi=String(p.fi||'').replace(/[^a-f0-9]/gi,'').slice(0,40);
   else if(k==='nm'){if(p.nm)i.n=String(p.nm).slice(0,40)}
   else if(k==='fd'){const d=p.fd;i.fd=d&&typeof d==='object'?{n:String(d.n||'').slice(0,60),c:String(d.c||'').slice(0,40),o:String(d.o||'').slice(0,120),l:String(d.l||'').slice(0,2000)}:null}
   else if(k==='l'&&h&&LAYERS.some(l=>l[0]===p.l))i.l=p.l
@@ -1284,7 +1276,7 @@ $('#sw').oninput=e=>{const k=e.target.dataset.k;if(k)patch($('#sw').dataset.id,{
 
 // ---------- menu e biblioteca de imagens ----------
 const view=v=>{['home','img','perm','tpl'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#pb').hidden=v==='home';$('#pt').textContent={img:'Imagens',perm:'Permissões',tpl:'Teleportes',home:'Menu'}[v];
-  $('#mp').hidden=!host;$('#mcrow').hidden=!host;$('#mch').hidden=!host;if(host)callUI();$('#md').hidden=!canDraw();$('#mfog').hidden=!gm();$('#mtprow').hidden=!host;$('#mhub').hidden=!host;
+  $('#mp').hidden=!host;$('#mcrow').hidden=!host;$('#mch').hidden=!host;if(host)callUI();$('#md').hidden=!canDraw();$('#mfog').hidden=!gm();$('#mtprow').hidden=!host;
   if(v==='img'){const ok=gm()||P().up===1;$('#lib').hidden=!host;$('.up').hidden=!ok;
     if(host)lib();else $('#fsn').textContent=ok?'Os arquivos enviados vão para a pasta do mestre e entram no mapa.':'O mestre ainda não liberou o envio de imagens.'}
   if(v==='perm')permUI();if(v==='tpl')tpUI()};
@@ -1333,7 +1325,7 @@ $('#inv').onclick=async()=>{
     base=prompt('Endereço que os jogadores vão abrir (ex.: http://192.168.0.10:4321 ou o link do túnel):',localStorage.vttBase||'http://');
     if(!base||base==='http://')return;base=base.replace(/\/+$/,'');localStorage.vttBase=base;
   }
-  const u=base+'/vtt/?sala='+ROOM;
+  const u=base+'/?sala='+ROOM;
   try{if(navigator.share)await navigator.share({title:'Mesa de RPG',text:'Entre na minha mesa:',url:u});else{await navigator.clipboard.writeText(u);toast('Link de convite copiado!')}}
   catch(e){if(e.name!=='AbortError')prompt('Copie o link de convite:',u)}
 };
@@ -1567,8 +1559,8 @@ function startCallPick(){
   if(!host)return;stopRuler();stopFog();dm=false;cur=null;$('#dt').hidden=true;sel=null;
   pk=true;$('#clb').hidden=false;vp.style.cursor='crosshair';render();
 }
-function stopCallPick(){pk=false;pkT=null;tpk=0;tpA=null;fpk=0;$('#clb span').textContent='📍 Toque numa imagem (de qualquer camada) ou num ponto do mapa. Pode mover e dar zoom antes.';$('#clb').hidden=true;vp.style.cursor=''}
-function callPick(cx,cy){if(tpk)return tpPick(cx,cy);if(fpk)return fichaTap(cx,cy);
+function stopCallPick(){pk=false;pkT=null;tpk=0;tpA=null;$('#clb span').textContent='📍 Toque numa imagem (de qualquer camada) ou num ponto do mapa. Pode mover e dar zoom antes.';$('#clb').hidden=true;vp.style.cursor=''}
+function callPick(cx,cy){if(tpk)return tpPick(cx,cy);
   const el=document.elementsFromPoint(cx,cy).map(n=>n.closest&&n.closest('.it')).find(Boolean),it=el&&S.items.find(i=>i.id===el.dataset.id),n=S.cn||0;
   if(it){S.call={k:'i',i:it.id,n};toast('Destino: '+it.n+'. Toque em ⟳ no menu para chamar todos.')}
   else{const w=toW(cx,cy);S.call={k:'p',x:Math.round(w.x),y:Math.round(w.y),n};toast('Destino: ponto do mapa. Toque em ⟳ no menu para chamar todos.')}
@@ -1761,72 +1753,22 @@ vp.addEventListener('drop',async e=>{
   for(const f of e.dataTransfer.files){if(!/^(image|video)\//.test(f.type))continue;
     if(host)await hostPlace(f,layerSel||'token',w);else await sendUp(f,null,w)}
 });
-// ---------- ficha do site (hub): vincular a um token e ver origem, descrição etc. ----------
-let fpk=0,fvTok=null,fvList=null;
-const fv$=s=>$(s);
-function fichaPatch(f){ // dados da ficha -> campos do token
-  const p={fi:f.id,nm:f.nome,fd:{n:f.nome,c:f.classe,o:f.origem||'',l:f.lore||''}},s=f.stats;
-  if(s){p.hp=s.life;p.hm=s.lifeMax||s.life;p.mg=s.pe;p.mm=s.peMax||s.pe;p.sn=s.san;p.sm=s.sanMax||s.san;p.ca=s.ca||0;p.ex=s.extra||0}
-  return p;
-}
-function startFichaPick(){
-  stopRuler();stopFog();dm=false;cur=null;$('#dt').hidden=true;sel=null;
-  pk=true;fpk=1;$('#clb span').textContent='🔗 Vincular ficha: toque num token do mapa.';$('#clb').hidden=false;vp.style.cursor='crosshair';render();
-}
-function fichaTap(cx,cy){
-  const it=document.elementsFromPoint(cx,cy).map(n=>n.closest&&n.closest('.it')).filter(Boolean).map(n=>S.items.find(i=>i.id===n.dataset.id)).find(i=>i&&i.l==='token');
-  if(!it)return toast('Toque num token.');
-  if(!mine(it))return toast('Você não controla este token.');
-  stopCallPick();openFichaPicker(it.id);
-}
-async function openFichaPicker(id){
-  fvTok=id;$('#fv').hidden=false;$('#fvq').value='';$('#fvl').innerHTML='<p class="hint">Carregando fichas…</p>';
-  try{const r=await fetch('/api/fichas',{cache:'no-store'});if(!r.ok)throw 0;fvList=await r.json()}
-  catch{fvList=null;$('#fvl').innerHTML='<p class="hint">Não consegui buscar as fichas do site. Confira se o hub está no ar e conectado ao banco.</p>';return}
-  fvUI();
-}
-function fvUI(){
-  const q=$('#fvq').value.trim().toLowerCase();
-  const L=(fvList||[]).filter(f=>!q||(f.nome+' '+f.classe).toLowerCase().includes(q));
-  $('#fvl').innerHTML=L.map(f=>{const s=f.stats;
-    return '<button class="fi" data-id="'+esc(f.id)+'"><b>'+esc(f.nome)+'</b> <small>'+esc(f.classe)+(f.origem?' · '+esc(f.origem):'')+'</small><small>'+(s?'PV '+s.life+'/'+s.lifeMax+' · PE '+s.pe+'/'+s.peMax+' · SAN '+s.san+'/'+s.sanMax+' · CA '+s.ca:'sem estatísticas (cadastre em Personagem no site)')+'</small></button>'}).join('')
-    ||'<p class="hint">Nenhuma ficha encontrada. Crie fichas no site (hub).</p>';
-}
-function fichaLink(id,f){
-  patch(id,fichaPatch(f));$('#fv').hidden=true;toast('Ficha "'+f.nome+'" vinculada ao token.');
-  if(!$('#sw').hidden&&$('#sw').dataset.id===id){openStats(id);swTab('f')}
-}
-$('#fvq').oninput=fvUI;
-$('#fvx').onclick=()=>$('#fv').hidden=true;
-$('#fv').onclick=e=>{if(e.target.id==='fv')$('#fv').hidden=true};
-$('#fvl').onclick=e=>{const b=e.target.closest('.fi');if(!b)return;const f=(fvList||[]).find(x=>x.id===b.dataset.id);if(f)fichaLink(fvTok,f)};
-$('#mvf').onclick=()=>{pop(false);startFichaPick()};
-$('#mhub').onclick=()=>{location.href='/campanha'};
-// janela do token: aba Ficha (nome, classe, origem, descrição)
+// ---------- janela do token: aba Ficha (nome, classe, origem, descrição), editável e salva no próprio token ----------
 function swTab(t){
   $('#swt').querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('on',b.dataset.st===t));
   $('#sws').hidden=t!=='s';$('#swf').hidden=t!=='f';
   if(t==='f')swFicha();
 }
-async function swFicha(){
-  const id=$('#sw').dataset.id,i=S.items.find(x=>x.id===id),box=$('#swf');if(!i)return;
-  const show=d=>{
-    const can=mine(i);
-    box.innerHTML=d?'<div class="fk"><b>Nome</b><p>'+esc(d.n||'')+'</p><b>Classe</b><p>'+esc(d.c||'—')+'</p><b>Origem</b><p>'+esc(d.o||'—')+'</p><b>Descrição / Histórico</b><p>'+esc(d.l||'—')+'</p></div>'
-      :'<p class="hint">Nenhuma ficha vinculada a este token.</p>';
-    if(can)box.innerHTML+='<button class="mb" data-a="link">🔗 '+(d?'Trocar ficha':'Vincular ficha')+'</button>'+(d?'<button class="mb" data-a="unlink" style="margin-top:8px">✂ Desvincular</button>':'');
-  };
-  show(i.fd||null);
-  if(i.fi){ // atualiza com o que está salvo agora no site
-    try{const r=await fetch('/api/ficha/'+i.fi,{cache:'no-store'});
-      if(r.ok){const f=await r.json();if($('#sw').dataset.id===id&&!$('#swf').hidden)show({n:f.nome,c:f.classe,o:f.origem,l:f.lore})}}catch{}
-  }
+function swFicha(){
+  const i=S.items.find(x=>x.id===$('#sw').dataset.id),box=$('#swf');if(!i)return;
+  const d=i.fd||{n:i.n||''},dis=mine(i)?'':' disabled';
+  box.innerHTML='<div class="fk"><label>Nome<input data-f="n" maxlength="60" value="'+esc(d.n||'')+'"'+dis+'></label><label>Classe<input data-f="c" maxlength="40" value="'+esc(d.c||'')+'"'+dis+'></label><label>Origem<input data-f="o" maxlength="120" value="'+esc(d.o||'')+'"'+dis+'></label><label>Descrição / Histórico<textarea data-f="l" rows="6" maxlength="2000"'+dis+'>'+esc(d.l||'')+'</textarea></label></div>';
 }
-$('#swt').onclick=e=>{const t=e.target.dataset.st;if(t)swTab(t)};
-$('#swf').onclick=e=>{
-  const a=e.target.dataset.a,id=$('#sw').dataset.id;if(!a)return;
-  if(a==='link')openFichaPicker(id);
-  else if(a==='unlink'){patch(id,{fi:'',fd:null});swTab('f')}
+let fdT=null;
+$('#swf').oninput=e=>{
+  if(!e.target.dataset.f)return;const id=$('#sw').dataset.id;clearTimeout(fdT);
+  fdT=setTimeout(()=>{const fd={};$('#swf').querySelectorAll('[data-f]').forEach(n=>fd[n.dataset.f]=n.value);patch(id,{fd,nm:fd.n})},500);
 };
+$('#swt').onclick=e=>{const t=e.target.dataset.st;if(t)swTab(t)};
 if(host&&S.call)setTimeout(callGo,700); // ao reabrir a mesa, a câmera do mestre também vai ao destino
 </script></body></html>
