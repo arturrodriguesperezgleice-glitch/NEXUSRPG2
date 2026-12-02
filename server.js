@@ -2,7 +2,7 @@
 import express from 'express';
 import { createServer } from 'http';
 import { WebSocketServer } from 'ws';
-import { timingSafeEqual } from 'crypto';
+import { timingSafeEqual, randomBytes, scryptSync } from 'crypto';
 import { networkInterfaces } from 'os';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -10,16 +10,34 @@ import { dirname, join } from 'path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 4321;
 
-// Senha do mestre: defina VTT_HOST_PASS. No Render ela é obrigatória; no seu PC, sem ela vale "nexus123".
-const NO_RENDER = !!process.env.RENDER;
-const HOST_PASS = process.env.VTT_HOST_PASS || (NO_RENDER ? '' : 'nexus123');
-if (!process.env.VTT_HOST_PASS) console.warn(NO_RENDER
-  ? 'ATENÇÃO: defina a variável VTT_HOST_PASS no Render, senão ninguém consegue entrar como mestre.'
-  : 'Aviso: usando a senha padrão "nexus123". Defina VTT_HOST_PASS para trocar.');
-const passOk = p => {
-  if (!HOST_PASS || typeof p !== 'string') return false;
-  const a = Buffer.from(p), b = Buffer.from(HOST_PASS);
-  return a.length === b.length && timingSafeEqual(a, b);
+// Senha do mestre: não existe senha global. A senha que o host digita no site ao abrir a sala pela
+// primeira vez vira a senha daquela sala (guardada só como hash, na memória do servidor).
+const senhas = new Map(); // codigo da sala -> { salt, hash }
+const MAX_SENHAS = 5000;
+const hashSenha = (p, salt) => scryptSync(p, salt, 32);
+const b64 = b => b.toString('base64');
+const phDe = reg => ({ s: b64(reg.salt), h: b64(reg.hash) }); // verificador que o host guarda no HD dele
+const phLido = ph => { // aceita só o formato certo
+  if (!ph || typeof ph.s !== 'string' || typeof ph.h !== 'string') return null;
+  const salt = Buffer.from(ph.s, 'base64'), hash = Buffer.from(ph.h, 'base64');
+  return salt.length === 16 && hash.length === 32 ? { salt, hash } : null;
+};
+const checaSenha = (codigo, p, ph) => {
+  if (typeof p !== 'string' || p.length < 4 || p.length > 100) return 'curta';
+  const hd = phLido(ph);
+  if (hd) { // o host trouxe o verificador guardado no HD: ele manda, mesmo se o servidor esqueceu ou alguém chegou antes
+    if (!timingSafeEqual(hd.hash, hashSenha(p, hd.salt))) return 'errada';
+    senhas.set(codigo, hd);
+    return 'ok';
+  }
+  const reg = senhas.get(codigo);
+  if (!reg) { // primeira vez desta sala: esta senha passa a valer
+    if (senhas.size >= MAX_SENHAS) return 'cheio';
+    const salt = randomBytes(16);
+    senhas.set(codigo, { salt, hash: hashSenha(p, salt) });
+    return 'ok';
+  }
+  return timingSafeEqual(reg.hash, hashSenha(p, reg.salt)) ? 'ok' : 'errada';
 };
 const tentativas = new Map(); // IP -> horários das tentativas de senha (máx. 10 por minuto)
 const muitas = ip => { const t = Date.now(), a = (tentativas.get(ip) || []).filter(x => t - x < 60000); a.push(t); tentativas.set(ip, a); return a.length > 10; };
@@ -30,13 +48,19 @@ app.get('/health', (req, res) => res.send('ok'));
 const server = createServer(app);
 
 const wss = new WebSocketServer({ server, maxPayload: 4 * 1024 * 1024 });
-const rooms = new Map(); // codigo -> { key, host, players: Map(id, ws), state }
+// codigo -> { key, host, players: Map(id, ws), states: Map(cena -> estado), def (cena de entrada), valid (Set de cenas), last: Map(nome -> cena) }
+const rooms = new Map();
 let seq = 0;
 
 const send = (ws, o) => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 const bcast = (r, o, skip) => r.players.forEach((p, id) => id !== skip && send(p, o));
+// Cenas: cada jogador está em uma cena (padrão = cena de entrada). Só recebe o que acontece nela.
+const scOf = (r, p) => p.scene || r.def || null;
+const sk = sc => sc || '_';
+const toScene = (r, sc, o, skip) => { const s = sc || r.def || null; r.players.forEach((p, id) => id !== skip && scOf(r, p) === s && send(p, o)); };
+const sendScene = (r, p) => { const s = scOf(r, p); send(p, { t: 'state', sc: s, go: 1, state: r.states.get(sk(s)) || { items: [] } }); };
 const roster = r => {
-  const o = { t: 'roster', list: [{ n: r.hostName || 'Mestre', h: 1, on: !!r.host }, ...[...r.players.values()].map(p => ({ id: p.id, n: p.name, on: 1 }))] };
+  const o = { t: 'roster', list: [{ n: r.hostName || 'Mestre', h: 1, on: !!r.host }, ...[...r.players.values()].map(p => ({ id: p.id, n: p.name, on: 1, sc: scOf(r, p) }))] };
   send(r.host, o); bcast(r, o);
 };
 
@@ -59,7 +83,7 @@ wss.on('connection', (ws, req) => {
         const t = room.players.get(h.to);
         if (t && t.readyState === 1) t.send(data, { binary: true });
       } else if (room.host && data.length < 300000) { // jogador -> mestre: marca quem enviou
-        h.from = ws.id;
+        h.from = ws.id; h.sc = scOf(room, ws);
         const hb = Buffer.from(JSON.stringify(h)), o = Buffer.alloc(4);
         o.writeUInt32BE(hb.length);
         room.host.send(Buffer.concat([o, hb, data.subarray(4 + hl)]), { binary: true });
@@ -72,30 +96,51 @@ wss.on('connection', (ws, req) => {
 
     if (m.t === 'host') {
       if (muitas(ws.ip)) return send(ws, { t: 'auth-err', msg: 'Muitas tentativas. Espere um minuto.' });
-      if (!passOk(m.pass)) return send(ws, { t: 'auth-err', msg: HOST_PASS ? 'Senha do mestre incorreta.' : 'O servidor está sem senha de mestre (VTT_HOST_PASS).' });
-      if (typeof m.room !== 'string' || typeof m.key !== 'string' || m.room.length > 20) return;
+      if (typeof m.room !== 'string' || typeof m.key !== 'string' || m.room.length > 20 || !m.room) return;
+      const ck = checaSenha(m.room, m.pass, m.ph);
+      if (ck !== 'ok') return send(ws, { t: 'auth-err', msg: {
+        curta: 'A senha do host precisa ter pelo menos 4 caracteres.',
+        errada: 'Senha do host incorreta para esta sala.',
+        cheio: 'O servidor atingiu o limite de salas. Tente mais tarde.' }[ck] });
       let r = rooms.get(m.room);
-      if (!r) { r = { key: m.key, host: null, players: new Map(), state: null }; rooms.set(m.room, r); }
+      if (!r) { r = { key: m.key, host: null, players: new Map(), states: new Map(), def: null, valid: null, last: new Map() }; rooms.set(m.room, r); }
       else r.key = m.key; // a senha já provou que é o mestre
       if (r.host && r.host !== ws) r.host.close();
       r.host = ws; ws.room = m.room; ws.name = r.hostName = String(m.name || 'Mestre').slice(0, 20);
-      send(ws, { t: 'hosted' });
+      send(ws, { t: 'hosted', ph: phDe(senhas.get(m.room)) });
       bcast(r, { t: 'host-status', on: true });
       roster(r);
     } else if (m.t === 'join') {
       const r = rooms.get(m.room);
       if (!r) return send(ws, { t: 'err', msg: 'Sala não encontrada. Peça um novo convite ao mestre.' });
       r.players.set(ws.id, ws); ws.room = m.room; ws.name = String(m.name || 'Jogador').slice(0, 20);
-      send(ws, { t: 'joined', id: ws.id, state: r.state, hostOn: !!r.host });
+      const back = r.last.get(ws.name.toLowerCase()); // quem caiu e voltou retorna para a própria cena
+      if (back && (!r.valid || r.valid.has(back))) ws.scene = back;
+      const sc = scOf(r, ws);
+      send(ws, { t: 'joined', id: ws.id, sc, state: r.states.get(sk(sc)) || null, hostOn: !!r.host });
       roster(r);
     } else if (!room) {
       return;
     } else if (ws === room.host) {
       if (m.t === 'sig') return send(room.players.get(m.to), { t: 'sig', d: m.d });
-      if (m.t === 'state') room.state = m.state;
-      if (m.t === 'state' || m.t === 'mv' || m.t === 'ms') bcast(room, m, m.from);
+      if (m.sc !== undefined && (typeof m.sc !== 'string' || m.sc.length > 20)) return;
+      if (m.t === 'state') room.states.set(sk(m.sc || room.def), m.state);
+      if (m.t === 'scenes' && Array.isArray(m.list)) { // lista de cenas e cena de entrada
+        const ids = m.list.filter(x => typeof x === 'string' && x.length <= 20).slice(0, 60);
+        room.valid = new Set(ids);
+        room.def = room.valid.has(m.def) ? m.def : ids[0] || null;
+        for (const k of [...room.states.keys()]) if (k !== '_' && !room.valid.has(k)) room.states.delete(k);
+        room.players.forEach(p => { if (p.scene && !room.valid.has(p.scene)) { p.scene = null; sendScene(room, p); } });
+        roster(room);
+      }
+      if (m.t === 'go' && typeof m.sc === 'string' && (!room.valid || room.valid.has(m.sc))) { // manda jogador(es) para outra cena
+        const alvo = m.to === '*' ? [...room.players.values()] : [room.players.get(m.to)].filter(Boolean);
+        for (const p of alvo) { p.scene = m.sc; room.last.set(String(p.name).toLowerCase(), m.sc); sendScene(room, p); }
+        roster(room);
+      }
+      if (m.t === 'state' || m.t === 'mv' || m.t === 'ms') toScene(room, m.sc, m, m.from);
     } else if (['need', 'mv', 'upd', 'sig', 'dr', 'de', 'dc', 'fg', 'sc', 'ms'].includes(m.t)) {
-      send(room.host, { ...m, from: ws.id });
+      send(room.host, { ...m, from: ws.id, sc: scOf(room, ws) });
     }
   });
 
