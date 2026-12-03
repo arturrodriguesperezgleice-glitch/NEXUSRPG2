@@ -139,7 +139,7 @@ wss.on('connection', (ws, req) => {
         roster(room);
       }
       if (m.t === 'state' || m.t === 'mv' || m.t === 'ms') toScene(room, m.sc, m, m.from);
-    } else if (['need', 'mv', 'upd', 'sig', 'dr', 'de', 'dc', 'fg', 'sc', 'ms'].includes(m.t)) {
+    } else if (['need', 'mv', 'upd', 'sig', 'dr', 'de', 'dc', 'fg', 'sc', 'ms', 'au', 'lk'].includes(m.t)) {
       send(room.host, { ...m, from: ws.id, sc: scOf(room, ws) });
     }
   });
