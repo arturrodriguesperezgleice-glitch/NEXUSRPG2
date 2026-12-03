@@ -56,6 +56,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .th span{display:block;font-size:11px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .th .x{position:absolute;top:3px;right:3px;border:0;background:#000a;border-radius:5px;padding:2px 5px;font-size:12px}
 .hint{opacity:.7;grid-column:1/-1}
+.scr{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}.scr.cur{border-color:var(--br)}.scr b{display:block}.scr small{display:block;opacity:.7;margin:2px 0 6px}.scr .arow{flex-wrap:wrap}.scr .arow button{border:1px solid var(--br);background:#0003;border-radius:6px;padding:6px 10px}
+#v-scn select,#v-scn input[type=text]{background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:7px;font:inherit;min-width:0}#v-scn h3{color:var(--br);font-family:Cinzel,serif;margin:16px 0 6px}#rost small{opacity:.7}
 #toast{position:fixed;z-index:20;bottom:80px;left:50%;transform:translateX(-50%);background:var(--br);color:#1b140d;padding:8px 14px;border-radius:8px;font-weight:600;display:none}
 #gate{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:20px}
 .gc{max-width:420px;display:grid;gap:10px}.gc h2{font:800 20px Cinzel,serif;color:var(--br);margin:0}.gc p{margin:0;opacity:.8;line-height:1.5}
@@ -180,8 +182,9 @@ button{font:inherit;color:inherit;cursor:pointer}
         <input type="text" id="inHostName" maxlength="20" placeholder="Mestre" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
       </label>
       <label style="font-size:13px">Senha do Host:
-        <input type="password" id="inHostPass" placeholder="Digite a senha do mestre" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
+        <input type="password" id="inHostPass" placeholder="Crie ou digite a senha da sua sala" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
       </label>
+      <p class="hint" style="margin:0;font-size:12px">Na primeira vez que você abre a sala, a senha que digitar aqui passa a ser a senha do host. Depois, digite a mesma para voltar como mestre (mínimo 4 caracteres).</p>
       <button type="button" class="mb" id="btnGoHost" style="background:var(--br);color:#14100d;font-weight:700;text-align:center">Entrar como Host</button>
     </div>
     <div id="boxPlayer" hidden style="display:grid;gap:8px;margin-top:8px">
@@ -199,7 +202,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div id="pop" hidden><div class="pn">
   <header><button class="sq" id="px" aria-label="Fechar">✕</button><button class="sq" id="pb" hidden aria-label="Voltar">‹</button><h2 id="pt">Menu</h2></header>
-  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
+  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><button class="mb" data-v="scn" id="mscn" style="margin-top:8px">🎬 Cenas</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
   <section id="v-perm" hidden>
     <label class="ck"><input type="checkbox" data-p="mv"> Jogadores movem tokens e montarias</label>
     <label class="ck"><input type="checkbox" data-p="dr"> Jogadores desenham no mapa</label>
@@ -208,6 +211,16 @@ button{font:inherit;color:inherit;cursor:pointer}
     <p class="hint">Co-mestre faz tudo que o mestre faz no mapa (mover, camadas, travar, apagar, desenhar). Só o host dá ou tira o cargo, e o cargo vale até o jogador sair da sala.</p>
   </section>
   <section id="v-tpl" hidden><div id="tpl"></div><p class="hint">Quando um token ou montaria ENTRA em uma ponta (arrastando ou com as setas), aparece na outra ponta e a câmera de quem moveu vai junto, sem animação. Ao sair e entrar de novo, volta.</p></section>
+  <section id="v-scn" hidden>
+    <p class="hint" style="margin-top:0">Cada cena é um mapa separado. Os jogadores só veem a cena em que estão: mande uns para uma cena e outros para outra, e cada grupo joga no seu mapa.</p>
+    <div id="scl"></div>
+    <h3>Jogadores</h3><div id="scp"></div>
+    <h3>Nova cena</h3>
+    <input type="text" id="scname" maxlength="30" placeholder="Nome da cena (opcional)" style="width:100%;margin-bottom:8px">
+    <button class="mb" id="scempty" style="margin-bottom:8px">⬜ Criar cena com mapa vazio</button>
+    <label class="up">＋ Enviar um mapa novo<input id="scfile" type="file" accept="image/*,video/*" hidden></label>
+    <div class="grid" id="scmaps"></div>
+  </section>
   <section id="v-img" hidden>
     <p class="hint" id="fsn"></p>
     <div class="chips" id="chips"></div><div class="chips" id="tchips"></div>
@@ -250,7 +263,7 @@ const roleChoice=await new Promise(resolve=>{
   pP.onclick=()=>{err.textContent='';bP.hidden=false;bH.hidden=true;pP.style.borderColor='var(--br)';pH.style.borderColor='var(--ln)'};
   $('#btnGoHost').onclick=()=>{
     const pass=$('#inHostPass').value.trim();
-    if(!pass){err.textContent='Digite a senha do host.';return}
+    if(pass.length<4){err.textContent='A senha do host precisa ter pelo menos 4 caracteres.';return}
     const name=($('#inHostName').value.trim()||'Mestre').slice(0,20);
     localStorage.vttName=name; sessionStorage.vttHostPass=pass;
     rg.hidden=true; resolve({host:true, pass, name, room:''});
@@ -265,7 +278,7 @@ const roleChoice=await new Promise(resolve=>{
 });
 const host=roleChoice.host, HOST_PASS=roleChoice.pass;
 let ROOM=host?(localStorage['vttRoom']||=rnd(6)):roleChoice.room, KEY=host?(localStorage['vttKey']||=rnd(16)):'';
-let NAME=roleChoice.name;
+let NAME=roleChoice.name,PH=null; // PH: verificador da senha do host (hash), guardado no HD junto da sala
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=()=>S.perm||{mv:1,dr:0,up:0}, cmOf=id=>(S.cm||[]).includes(id), gm=()=>host||cmOf(myId);
 const mine=i=>gm()||(!i.lv&&P().mv!==0&&(i.l==='token'||i.l==='montaria'));
@@ -276,6 +289,8 @@ const db=new Promise((ok,er)=>{const r=indexedDB.open('vtt',1);r.onupgradeneeded
 const tx=async(s,m,f)=>{const d=await db;return new Promise((ok,er)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>er(t.error)})};
 
 let S={items:[]}, cam={x:innerWidth/2,y:innerHeight/2,s:1}, sel=null, layerSel='token', typeSel='', lite=false, myId=null, rosterL=[], dm=false, dtool='pen', cur=null, fm=false, fPaint=false, fLast=null, ftool='c', fogD='', fSig='', fLastT=0, rm=false, rs=null, follow=false, share=false, dsg='', cfg=JSON.parse(localStorage.vttCfg||'null')||{img:1280,anim:'play'};
+let SCN={cur:'s1',def:'s1',list:[{id:'s1',n:'Cena 1'}]},SD={},camS={},BG=false,mySc=null; // cenas: SD guarda o estado de cada cena; S é a cena que este aparelho mostra
+const BGT=new Set(['mv','upd','dr','de','dc','fg','sc','ms']); // pedidos de jogadores que podem ser de uma cena que o mestre não está vendo
 if(cfg.anim==='near')cfg.anim='play';else if(cfg.anim==='all')cfg.anim='full';
 const live=new Map(),lvConn=new Map(); // transmissões ao vivo: do mestre (live) e recebidas pelo jogador (lvConn)
 const hlp=new Map(),myHelp={on:false,pct:30,cap:0,sig:''};let srvN=0,strainAt=0,hcSeen=0,hcNet=null,hcJobs=0,hcCtx=null;const TPE=['🚪','🌀','🕳️','⛩️','🏰','🪜','🌌','🔮','🛕','🪞'];let tpk=0,tpA=null; // ajuda comunitária
@@ -339,23 +354,51 @@ if(host&&FS){
     $('#gb').onclick=()=>go(!saved);$('#gx').onclick=()=>go(true);
   });
 }
-if(host){const sc=await store.load();if(sc){S=sc.S;cam=sc.cam}}
-S.items=(S.items||[]).filter(i=>!i.lv);S.hc=null; // transmissões não sobrevivem ao fechar a mesa
-if(S.au)S.au.l.forEach(e=>{if(e.st==='p')e.st='s'}); // ao abrir a mesa nada começa a tocar sozinho
+if(host){const sc=await store.load();if(sc){
+  if(sc.SCN&&sc.SD&&Array.isArray(sc.SCN.list)&&sc.SCN.list.length){
+    SCN=sc.SCN;SD=sc.SD;camS=sc.camS||{};SCN.list=SCN.list.filter(s=>s&&typeof s.id==='string'&&SD[s.id]);
+    if(!SCN.list.length)SCN.list=[{id:'s1',n:'Cena 1'}];
+    if(!SCN.list.some(s=>s.id===SCN.cur))SCN.cur=SCN.list[0].id;
+    if(!SCN.list.some(s=>s.id===SCN.def))SCN.def=SCN.list[0].id;
+    S=SD[SCN.cur]||{items:[]};cam=sc.cam||cam;
+  }else{S=sc.S;cam=sc.cam} // arquivo antigo: uma cena só
+}}
+if(host){
+  SD[SCN.cur]=S;S.cm=S.cm||[];
+  for(const s of SCN.list){const o=SD[s.id]=SD[s.id]||{items:[]};
+    o.items=(o.items||[]).filter(i=>!i.lv);o.hc=null;o.sn=s.n;o.perm=S.perm;o.cm=S.cm; // transmissões não sobrevivem ao fechar a mesa; permissões e co-mestres valem para a mesa toda
+    if(o.au)o.au.l.forEach(e=>{if(e.st==='p')e.st='s'}); // ao abrir a mesa nada começa a tocar sozinho
+  }
+}else{
+  S.items=(S.items||[]).filter(i=>!i.lv);S.hc=null;
+  if(S.au)S.au.l.forEach(e=>{if(e.st==='p')e.st='s'});
+}
 // código da sala e chave ficam na pasta: o link de convite não muda mesmo se o cache for limpo
-if(host&&FS){const r=await fsStore.rj('sala.json');if(r&&r.room&&r.key){ROOM=r.room;KEY=r.key;NAME=r.name||NAME}else fsStore.wj('sala.json',{room:ROOM,key:KEY,name:NAME})}
+if(host&&FS){const r=await fsStore.rj('sala.json');if(r&&r.room&&r.key){ROOM=r.room;KEY=r.key;NAME=r.name||NAME;PH=r.ph||null}else fsStore.wj('sala.json',{room:ROOM,key:KEY,name:NAME})}
+else if(host){try{PH=JSON.parse(localStorage.vttPh||'null')}catch{}}
 if(host&&!FS&&navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if(!host)$('#inv').hidden=true;
 
-let saveT;const save=()=>{if(!host)return;clearTimeout(saveT);saveT=setTimeout(()=>store.save({S:{...S,cm:[],hc:null},cam}),400)};
+let saveT;const save=()=>{if(!host)return;clearTimeout(saveT);saveT=setTimeout(()=>{camS[SCN.cur]={...cam};const o={};for(const[k,v]of Object.entries(SD))o[k]={...v,cm:[],hc:null};store.save({S:o[SCN.cur]||{...S,cm:[],hc:null},cam,SCN,SD:o,camS})},400)};
 let callSeen=null,flyT=0,pk=false,pkT=null; // chamador de câmera
-const commit=()=>{if(S.au)S.au.now=Date.now();send({t:'state',state:S});save()};
+const commit=()=>{if(S.au)S.au.now=Date.now();shareSync();send({t:'state',state:S});save()};
+const sendSt=id=>SD[id]&&send({t:'state',sc:id,state:SD[id]});
+function shareSync(){ // permissões, co-mestres e ajuda comunitária valem para todas as cenas
+  if(!host||BG)return;
+  for(const[id,o]of Object.entries(SD)){if(o===S)continue;if(o.perm!==S.perm||o.cm!==S.cm||o.hc!==S.hc){o.perm=S.perm;o.cm=S.cm;o.hc=S.hc;sendSt(id)}}
+}
+// roda fn "dentro" de outra cena (pedido de um jogador que está nela) sem mexer na tela do mestre
+function bgRun(id,fn){const ps=S,pf=fogG,pc=SCN.cur;S=SD[id];SCN.cur=id;BG=true;fogG=fogDec((S.fog&&S.fog.d)||'');try{return fn()}finally{S=ps;fogG=pf;SCN.cur=pc;BG=false}}
+const inSc=(id,fn)=>id&&id!==SCN.cur&&SD[id]?bgRun(id,fn):fn();
+const scnSend=()=>send({t:'scenes',def:SCN.def,list:SCN.list.map(s=>s.id)});
+function scnPush(){if(!host)return;scnSend();for(const id of Object.keys(SD)){const o=SD[id];if(o.au)o.au.now=Date.now();sendSt(id)}save()}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)};
 const setSt=t=>$('#st').textContent=t;
 
 // ---------- renderização ----------
 const mkM=t=>{const m=document.createElement(t==='IFRAME'?'iframe':t==='VIDEO'?'video':'img');m.className='m';m.draggable=false;if(t==='VIDEO')Object.assign(m,{muted:true,loop:true,autoplay:true,playsInline:true});if(t==='IFRAME'){m.allow='autoplay; encrypted-media; picture-in-picture';m.setAttribute('frameborder','0')}return m};
 function render(){
+  if(BG)return;
   const ids=new Set(S.items.map(i=>i.id));
   for(const[id,e]of els)if(!ids.has(id)){e.remove();els.delete(id)}
   for(const i of S.items){
@@ -379,7 +422,7 @@ function render(){
   const it=S.items.find(i=>i.id===sel),show=it&&(mine(it)||(it.lv&&!host));$('#bar').hidden=!show;
   if(show){$('#bn').textContent=it.n;$('#bl').value=it.l;$('#bk').textContent=it.k?'🔓':'🔒';$('#bk').hidden=(!gm()&&it.l==='mapa')||!mine(it);{const lp=!host&&!!it.lv,sc=lvPr.get(it.lv)||0,b=$('#bpr');b.hidden=!lp;b.classList.toggle('on',!!sc);b.textContent=sc?'🎧 '+sc+'s':'🎧';const q=$('#bq');q.hidden=!lp;const kb=lvQ.get(it.lv)||128;q.textContent='🎚 '+kb+'k';q.title=kb>128?'Qualidade do áudio: acima de 128k o som extra vem de outro jogador (alivia o mestre). Toque para trocar.':'Qualidade do áudio (kbps): toque para trocar'}const iv=!!it.yt||(kinds.get(it.a)||it.m).startsWith('video');$('#bau').hidden=!(gm()&&iv);$('#bau').textContent=it.au?'🔊':'🔇'}
   document.querySelectorAll('.ho').forEach(e=>e.hidden=!gm());
-  if(host&&live.size)for(const id of live.keys())if(!S.items.some(i=>i.lv===id))setTimeout(()=>lvStop(id),0); // item apagado: encerra a transmissão
+  if(host&&live.size)for(const id of live.keys())if(!Object.values(SD).some(o=>(o.items||[]).some(i=>i.lv===id)))setTimeout(()=>lvStop(id),0); // item apagado: encerra a transmissão
   const sg=(S.draw||[]).map(s=>s.id).join();if(sg!==dsg){dsg=sg;drawAll()}
   rostUI();if(!$('#pop').hidden&&!$('#v-perm').hidden)permUI();callPin();tpDraw();
 }
@@ -1048,7 +1091,7 @@ function lvShow(e,m,i){
 function lvStop(id){
   const L=live.get(id);if(!L)return;live.delete(id);
   L.stream.getTracks().forEach(t=>{t.onended=null;t.stop()});L.peers.forEach(p=>{try{p.pc.close()}catch{}});
-  S.items=S.items.filter(i=>i.lv!==id);if(sel&&!S.items.some(i=>i.id===sel))sel=null;
+  for(const o of Object.values(SD))o.items=(o.items||[]).filter(i=>i.lv!==id);if(sel&&!S.items.some(i=>i.id===sel))sel=null;
   render();commit();lvUI();
 }
 async function lvStart(kind){
@@ -1092,14 +1135,18 @@ for(const b of['#clist','#tlist'])$(b).onclick=e=>{
 };
 
 // ---------- rede ----------
-let ws;const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+const SCOPED=new Set(['state','mv','ms']);let ws;const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(host&&o.sc===undefined&&SCOPED.has(o.t)?{...o,sc:SCN.cur}:o)); // mensagens do mestre sobre o mapa vão só para quem está na cena
 function connect(){
   if(!location.host||!/^https?:$/.test(location.protocol)){setSt('Abra pelo servidor (npm start e http://localhost:4321), não pelo arquivo.');return}
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.binaryType='arraybuffer';
-  ws.onopen=()=>{setSt('Conectando…');send(host?{t:'host',room:ROOM,key:KEY,pass:HOST_PASS,name:NAME}:{t:'join',room:ROOM,name:NAME})};
+  ws.onopen=()=>{setSt('Conectando…');send(host?{t:'host',room:ROOM,key:KEY,pass:HOST_PASS,ph:PH,name:NAME}:{t:'join',room:ROOM,name:NAME})};
   ws.onmessage=ev=>{
     if(typeof ev.data!=='string')return host?upChunk(ev.data,null):chunk(ev.data);
     const m=JSON.parse(ev.data);
+    if(host&&m.from&&m.sc&&SD[m.sc]&&m.sc!==SCN.cur&&BGT.has(m.t))return bgRun(m.sc,()=>onM(m));
+    onM(m);
+  };
+  function onM(m){
     if(m.t==='auth-err'){
       sessionStorage.removeItem('vttHostPass');
       alert(m.msg);
@@ -1107,8 +1154,8 @@ function connect(){
       return;
     }
     if(m.t==='err')setSt(m.msg);
-    if(m.t==='hosted'){setSt('Sala '+ROOM);commit()}
-    if(m.t==='roster'){rosterL=m.list;rostUI();permUI();if(host){if(rosterL.some(x=>x.id))for(const k of[...hlp.keys()])if(!rosterL.some(x=>x.id===k))hlp.delete(k);hjUI()}if(host&&aList().length)commit()} // commit renova o relógio dos jogadores novos
+    if(m.t==='hosted'){setSt('Sala '+ROOM);if(m.ph&&JSON.stringify(m.ph)!==JSON.stringify(PH)){PH=m.ph;if(FS)fsStore.wj('sala.json',{room:ROOM,key:KEY,name:NAME,ph:PH}).catch(()=>{});else try{localStorage.vttPh=JSON.stringify(PH)}catch{}}scnPush()}
+    if(m.t==='roster'){rosterL=m.list;rostUI();permUI();if(host&&!$('#pop').hidden&&!$('#v-scn').hidden)scnUI();if(host){if(rosterL.some(x=>x.id))for(const k of[...hlp.keys()])if(!rosterL.some(x=>x.id===k))hlp.delete(k);hjUI()}if(host&&aList().length)commit()} // commit renova o relógio dos jogadores novos
     if(m.t==='upd'&&host){const i=S.items.find(i=>i.id===m.id),g=cmOf(m.from);
       if(i&&(g||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))){applyP(i,m.p||{},g);if(g&&m.p&&m.p.l&&store.move)store.move(i.a,i.l).catch(()=>{});S.items=S.items.filter(x=>!x.del);render();commit()}}
     if(host&&m.from&&(m.t==='dr'||m.t==='de'||m.t==='dc')){
@@ -1119,6 +1166,7 @@ function connect(){
     if(host&&m.t==='fg'&&cmOf(m.from)&&typeof m.d==='string'&&m.d.length<300000){S.fog={d:m.d};commit()}
     if(m.t==='ms'){
       if(host&&m.from){m.n=(rosterL.find(x=>x.id===m.from)||{}).n||'?';m.id=m.from;send({t:'ms',p:m.p,off:m.off,n:m.n,id:m.id,from:m.from})}
+      if(BG)return;
       if(m.off)rem.delete(m.id);else if(Array.isArray(m.p)&&m.p.length>1&&m.p.length<=60)rem.set(m.id,{p:m.p.map(q=>({x:+q.x||0,y:+q.y||0})),n:String(m.n||'').slice(0,20),at:Date.now()});
       drawRuler()}
     if(host&&m.t==='sc'&&cmOf(m.from)&&+m.v>0&&['m','ft','km','mi','casas'].includes(m.u)){S.scale={v:Math.min(1e6,+m.v),u:m.u};commit()}
@@ -1129,13 +1177,13 @@ function connect(){
       else if(k==='fp'){if(!host&&m.d.go)fpGo(m.d)}
       else if(k==='rl'){if(host){if(m.from&&m.d.to)send({t:'sig',to:m.d.to,d:{k:'rl',f:m.from,p:m.d.p}})}else if(m.d.f){const p=m.d.p||{};if(p.k==='lv')lvSig({d:p,from:m.d.f});else if(p.k==='fp')fpSig(m.d.f,p)}}
       else if(host)onSig(m);else if(pc)(m.d.s?pc.setRemoteDescription(m.d.s):pc.addIceCandidate(m.d.c)).catch(()=>{})}
-    if(m.t==='joined'){myId=m.id;startP2P();if(m.state)S=m.state;callCheck();if(myHelp.on)hcSend();hcCheck();setSt(m.hostOn?'Conectado à sala '+ROOM:'Anfitrião offline');render();audSync()}
+    if(m.t==='joined'){myId=m.id;mySc=m.sc===undefined?null:m.sc;startP2P();if(m.state)S=m.state;callCheck();if(myHelp.on)hcSend();hcCheck();setSt(m.hostOn?'Conectado à sala '+ROOM:'Anfitrião offline');render();audSync()}
     if(m.t==='host-status'&&!host){if(m.on)startP2P();setSt(m.on?'Conectado à sala '+ROOM:'Anfitrião offline');asked.clear();aReq.clear();fly.clear();queue=[];render()}
-    if(m.t==='state'&&!host){S=m.state||{items:[]};callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
+    if(m.t==='state'&&!host){if(m.sc!==undefined)mySc=m.sc;S=m.state||{items:[]};if(m.go)enterScene();callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
     if(m.t==='mv'){const i=S.items.find(i=>i.id===m.id);
       if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))))){i.x=m.x;i.y=m.y;render();
         if(host){if(m.end)commit();else send({t:'mv',id:m.id,x:m.x,y:m.y,from:m.from})}}}
-  };
+  }
   ws.onclose=()=>{setSt('Reconectando…');setTimeout(connect,2000)};
 }
 connect();
@@ -1275,11 +1323,11 @@ $('#sw').onclick=e=>{if(e.target.id==='sw')$('#sw').hidden=true};
 $('#sw').oninput=e=>{const k=e.target.dataset.k;if(k)patch($('#sw').dataset.id,{[k]:e.target.value})};
 
 // ---------- menu e biblioteca de imagens ----------
-const view=v=>{['home','img','perm','tpl'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#pb').hidden=v==='home';$('#pt').textContent={img:'Imagens',perm:'Permissões',tpl:'Teleportes',home:'Menu'}[v];
-  $('#mp').hidden=!host;$('#mcrow').hidden=!host;$('#mch').hidden=!host;if(host)callUI();$('#md').hidden=!canDraw();$('#mfog').hidden=!gm();$('#mtprow').hidden=!host;
+const view=v=>{['home','img','perm','tpl','scn'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#pb').hidden=v==='home';$('#pt').textContent={img:'Imagens',perm:'Permissões',tpl:'Teleportes',scn:'Cenas',home:'Menu'}[v];
+  $('#mp').hidden=!host;$('#mscn').hidden=!host;$('#mcrow').hidden=!host;$('#mch').hidden=!host;if(host)callUI();$('#md').hidden=!canDraw();$('#mfog').hidden=!gm();$('#mtprow').hidden=!host;
   if(v==='img'){const ok=gm()||P().up===1;$('#lib').hidden=!host;$('.up').hidden=!ok;
     if(host)lib();else $('#fsn').textContent=ok?'Os arquivos enviados vão para a pasta do mestre e entram no mapa.':'O mestre ainda não liberou o envio de imagens.'}
-  if(v==='perm')permUI();if(v==='tpl')tpUI()};
+  if(v==='perm')permUI();if(v==='tpl')tpUI();if(v==='scn'&&host){scnUI();scMaps()}};
 const pop=o=>{$('#pop').hidden=!o;if(o)view('home')};
 $('#menu').onclick=()=>pop(true);$('#px').onclick=()=>pop(false);$('#pb').onclick=()=>view('home');
 $('#pop').onclick=e=>{if(e.target.id==='pop')pop(false)};
@@ -1360,7 +1408,10 @@ function pgSet(g,a){const v=prog.get(a),b=g.lastChild;g.firstChild.textContent=p
 function dropLv(){lvls.forEach(L=>L.forEach(x=>x&&URL.revokeObjectURL(x.u)));urls.forEach(u=>URL.revokeObjectURL(u));lvls.clear();tgt.clear();fly.clear();seen.clear();queue=[];urls.clear();kinds.clear();asked.clear();parts.clear();prog.clear();aRst();lvRst()}
 function refreshAll(){dropLv();if(host){idx=null;commit()}else{startP2P();send({t:'resync'})}render();if(lite&&!host)manage();toast('Recarregando imagens…')}
 $('#rf').onclick=refreshAll;
-function rostUI(){$('#rost').innerHTML=rosterL.map(p=>`<div class="${p.on?'':'off'}">${p.h?'👑':cmOf(p.id)?'⭐':'●'} ${esc(p.n)}</div>`).join('')}
+function rostUI(){
+  const nmS=id=>{const s=host&&SCN.list.find(x=>x.id===id);return s?s.n:''};
+  $('#rost').innerHTML=(S.sn?`<div>🎬 ${esc(S.sn)}</div>`:'')+rosterL.map(p=>`<div class="${p.on?'':'off'}">${p.h?'👑':cmOf(p.id)?'⭐':'●'} ${esc(p.n)}${host&&SCN.list.length>1&&!p.h&&nmS(p.sc)?' <small>· '+esc(nmS(p.sc))+'</small>':''}</div>`).join('')
+}
 function permUI(){
   const p=P();document.querySelectorAll('#v-perm [data-p]').forEach(c=>c.checked=!!p[c.dataset.p]);
   $('#plist').innerHTML=rosterL.filter(x=>!x.h).map(x=>`<div class="pl"><span>${esc(x.n)}</span><button data-id="${esc(x.id)}">${cmOf(x.id)?'Remover co-mestre':'⭐ Tornar co-mestre'}</button></div>`).join('')||'<p class="hint">Nenhum jogador conectado.</p>';
@@ -1415,7 +1466,8 @@ async function upChunk(ab,from){
   if(!/^(image|video)\//.test(h.mime))return;
   const f=new File(t.p,String(h.name).slice(0,80),{type:h.mime}),l=LAYERS.some(x=>x[0]===h.l)&&(g||h.l==='token'||h.l==='montaria')?h.l:'token',id=await store.put(f,l);
   const u=URL.createObjectURL(f),d=await dims(u,h.mime),c=Number.isFinite(+h.x)&&Number.isFinite(+h.y)?{x:Math.max(-1e5,Math.min(1e5,+h.x)),y:Math.max(-1e5,Math.min(1e5,+h.y))}:toW(innerWidth/2,innerHeight/2),w=l==='mapa'?Math.min(d.w,SIZE.mapa):SIZE[l];
-  urls.set(id,u);S.items.push({id:uid(),a:id,l,m:h.mime,n:f.name.replace(/\.[^.]+$/,''),x:c.x,y:c.y,w,h:w*d.h/d.w,r:0});render();commit();toast('Novo arquivo de um jogador: '+f.name);
+  urls.set(id,u);const tsc=(rosterL.find(x=>x.id===from)||{}).sc||h.sc;
+  inSc(tsc,()=>{S.items.push({id:uid(),a:id,l,m:h.mime,n:f.name.replace(/\.[^.]+$/,''),x:c.x,y:c.y,w,h:w*d.h/d.w,r:0});render();commit()});toast('Novo arquivo de um jogador: '+f.name);
 }
 // ---------- nuvem de guerra, portas e luz (grade de 160x160 blocos; bits: 1=nuvem, 2=porta, 4=porta aberta) ----------
 const N=160;let fogG=new Uint8Array(N*N),fogL=new Uint8Array(N*N);
@@ -1770,5 +1822,81 @@ $('#swf').oninput=e=>{
   fdT=setTimeout(()=>{const fd={};$('#swf').querySelectorAll('[data-f]').forEach(n=>fd[n.dataset.f]=n.value);patch(id,{fd,nm:fd.n})},500);
 };
 $('#swt').onclick=e=>{const t=e.target.dataset.st;if(t)swTab(t)};
+
+// ---------- cenas: cada cena é um mapa; cada jogador está em uma cena e só vê ela ----------
+function fitCam(){ // enquadra o maior mapa da cena (ou o centro, se a cena for vazia)
+  const m=S.items.filter(i=>i.l==='mapa'&&!i.lv).sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+  if(m){cam.s=Math.min(1,Math.max(.15,Math.min(innerWidth/m.w,innerHeight/m.h)*.95));cam.x=innerWidth/2-m.x*cam.s;cam.y=innerHeight/2-m.y*cam.s}
+  else{cam.s=1;cam.x=innerWidth/2;cam.y=innerHeight/2}
+}
+function enterScene(){ // jogador: o mestre mandou para outra cena
+  fitCam();sel=null;drag=null;rem.clear();dsg=null;callSeen=null;aRst();applyCam();$('#sw').hidden=true;toast('🎬 '+(S.sn||'Nova cena'));
+}
+function stopTools(){stopRuler();stopFog();dm=false;cur=null;$('#dt').hidden=true;stopCallPick();vp.style.cursor=''}
+function switchScene(id){ // mestre: muda a cena que ele está vendo (os jogadores não mudam)
+  if(!host||!SD[id]||id===SCN.cur)return;
+  stopTools();camS[SCN.cur]={...cam};
+  SCN.cur=id;S=SD[id];
+  if(camS[id])Object.assign(cam,camS[id]);else fitCam();
+  sel=null;drag=null;rem.clear();dsg=null;callSeen=S.cn||0;$('#sw').hidden=true;
+  aRst();applyCam();render();fogTick(true);callUI();save();
+  toast('🎬 Você está na cena: '+(S.sn||''));
+}
+async function newScene(r,name){ // r = mapa da biblioteca, ou null para uma cena vazia
+  const id='s'+uid().slice(0,6),n=(name||'').trim().slice(0,30)||(r&&r.name?String(r.name).slice(0,30):'Cena '+(SCN.list.length+1));
+  const st={items:[],sn:n,perm:S.perm,cm:S.cm,hc:S.hc};
+  if(r){
+    try{store.move&&await store.move(r.id,'mapa')}catch{}
+    const u=urls.get(r.id)||URL.createObjectURL(r.blob);urls.set(r.id,u);
+    const d=await dims(u,r.mime),w=Math.min(d.w,SIZE.mapa);
+    st.items.push({id:uid(),a:r.id,l:'mapa',m:r.mime,n:r.name,x:0,y:0,w,h:w*d.h/d.w,r:0});
+  }
+  SD[id]=st;SCN.list.push({id,n});scnSend();sendSt(id);save();
+  return id;
+}
+function scnUI(){
+  if(!host)return;
+  const cnt={};for(const p of rosterL)if(!p.h&&p.id)cnt[p.sc||SCN.def]=(cnt[p.sc||SCN.def]||0)+1;
+  $('#scl').innerHTML=SCN.list.map(s=>`<div class="scr${s.id===SCN.cur?' cur':''}" data-id="${esc(s.id)}"><b>🎬 ${esc(s.n)}</b><small>${s.id===SCN.cur?'você está vendo esta · ':''}${s.id===SCN.def?'cena de entrada · ':''}${cnt[s.id]||0} jogador(es)</small><div class="arow"><button data-a="go">👁 Ver</button><button data-a="all" title="Mandar todos os jogadores para esta cena">👥 Todos para cá</button><button data-a="def" title="Jogadores novos entram nesta cena">🚪 Entrada</button><button data-a="ren" title="Renomear">✏️</button><button data-a="del" title="Apagar a cena">🗑</button></div></div>`).join('');
+  const pls=rosterL.filter(x=>!x.h&&x.id),opts=SCN.list.map(s=>`<option value="${esc(s.id)}">${esc(s.n)}</option>`).join('');
+  $('#scp').innerHTML=pls.map(p=>`<div class="pl"><span>${esc(p.n)}</span><select data-id="${esc(p.id)}">${opts}</select></div>`).join('')||'<p class="hint">Nenhum jogador conectado.</p>';
+  $('#scp').querySelectorAll('select').forEach(s=>{const p=pls.find(x=>x.id===s.dataset.id);s.value=(p&&p.sc)||SCN.def});
+}
+async function scMaps(){ // só mapas: imagens e vídeos da pasta de mapas
+  const g=$('#scmaps');g.innerHTML='';
+  const all=(await store.list()).filter(r=>(r.l?r.l==='mapa':true)&&/^(image|video)\//.test(r.mime));
+  if(!all.length)g.innerHTML='<p class="hint">Nenhum mapa na biblioteca ainda. Use “Enviar um mapa novo”.</p>';
+  else{const t=document.createElement('p');t.className='hint';t.textContent='Ou escolha um mapa da biblioteca para criar a cena:';g.append(t)}
+  for(const r of all){
+    const d=document.createElement('div');d.className='th';
+    const m=document.createElement(r.mime.startsWith('video')?'video':'img');m.src=URL.createObjectURL(r.blob);if(m.tagName==='VIDEO')m.muted=true;
+    const n=document.createElement('span');n.textContent=r.name;d.append(m,n);
+    d.onclick=async()=>{await newScene(r,$('#scname').value);$('#scname').value='';scnUI();toast('Cena criada!')};
+    g.append(d);
+  }
+}
+$('#scl').onclick=e=>{
+  const b=e.target.closest('button[data-a]');if(!b||!host)return;
+  const id=b.closest('[data-id]').dataset.id,a=b.dataset.a,s=SCN.list.find(x=>x.id===id);if(!s)return;
+  if(a==='go'){switchScene(id);pop(false)}
+  else if(a==='all'){send({t:'go',to:'*',sc:id});toast('Todos os jogadores foram para "'+s.n+'".')}
+  else if(a==='def'){SCN.def=id;scnSend();save();scnUI();toast('Jogadores novos entram em "'+s.n+'".')}
+  else if(a==='ren'){const n=prompt('Nome da cena:',s.n);if(n&&n.trim()){s.n=n.trim().slice(0,30);SD[id].sn=s.n;sendSt(id);save();scnUI();rostUI()}}
+  else if(a==='del'){
+    if(SCN.list.length<2)return toast('É preciso manter ao menos uma cena.');
+    if(!confirm('Apagar a cena "'+s.n+'"? Quem está nela volta para a cena de entrada. Os arquivos continuam na biblioteca.'))return;
+    SCN.list=SCN.list.filter(x=>x.id!==id);if(SCN.def===id)SCN.def=SCN.list[0].id;
+    if(SCN.cur===id)switchScene(SCN.def);
+    delete SD[id];delete camS[id];scnSend();save();scnUI();rostUI();
+  }
+};
+$('#scp').onchange=e=>{const id=e.target.dataset.id;if(!id||!host)return;send({t:'go',to:id,sc:e.target.value});toast('Jogador enviado para a cena.')};
+$('#scempty').onclick=async()=>{await newScene(null,$('#scname').value);$('#scname').value='';scnUI();toast('Cena vazia criada!')};
+$('#scfile').onchange=async e=>{
+  for(const f of e.target.files){if(!/^(image|video)\//.test(f.type))continue;
+    try{const id=await store.put(f,'mapa'),r=await store.get(id);if(r){await newScene({...r,id:r.id||id,name:r.name||f.name.replace(/\.[^.]+$/,''),mime:r.mime||f.type,blob:r.blob||f},$('#scname').value);toast('Cena criada com "'+f.name+'"!')}}
+    catch(err){toast('Não consegui salvar o mapa: '+(err&&err.message||err))}}
+  e.target.value='';$('#scname').value='';scnUI();scMaps();
+};
 if(host&&S.call)setTimeout(callGo,700); // ao reabrir a mesa, a câmera do mestre também vai ao destino
 </script></body></html>
