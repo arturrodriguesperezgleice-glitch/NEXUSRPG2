@@ -6,6 +6,3 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
-    envVars:
-      - key: VTT_HOST_PASS   # senha do mestre: o Render pergunta o valor ao criar o serviço
-        sync: false
