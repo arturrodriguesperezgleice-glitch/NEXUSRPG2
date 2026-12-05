@@ -430,10 +430,11 @@ if(!host)$('#inv').hidden=true;
 
 let saveT;const save=()=>{if(!host)return;clearTimeout(saveT);saveT=setTimeout(()=>{camS[SCN.cur]={...cam};const o={};for(const[k,v]of Object.entries(SD))o[k]={...v,cm:[],hc:null};store.save({S:o[SCN.cur]||{...S,cm:[],hc:null},cam,SCN,SD:o,camS})},400)};
 let callSeen=null,flyT=0,pk=false,pkT=null; // chamador de câmera
-// tokens e montarias: o CENTRO fica sempre no meio de um quadrado do grid (70px), qualquer que seja o tamanho
+// tokens e montarias: o CENTRO fica sempre no meio de um quadrado do grid (70px), qualquer que seja o tamanho.
+// Soltando com Shift o token fica LIVRE (i.fr=1, sem grude); ao mover de novo sem Shift ele volta a grudar.
 function cc(v){return Math.floor(v/70)*70+35}
 function isTok(i){return(i.l==='token'||i.l==='montaria')&&!i.lv&&!i.yt&&!i.u}
-function centerTok(items){let ch=false;for(const i of items||[])if(isTok(i)&&(i.x!==cc(i.x)||i.y!==cc(i.y))){i.x=cc(i.x);i.y=cc(i.y);ch=true}return ch}
+function centerTok(items){let ch=false;for(const i of items||[])if(isTok(i)&&!i.fr&&(i.x!==cc(i.x)||i.y!==cc(i.y))){i.x=cc(i.x);i.y=cc(i.y);ch=true}return ch}
 const commit=()=>{if(S.au)S.au.now=Date.now();if(host&&centerTok(S.items))render();shareSync();send({t:'state',state:S});save()};
 const sendSt=id=>SD[id]&&send({t:'state',sc:id,state:SD[id]});
 function shareSync(){ // permissões, co-mestres e ajuda comunitária valem para todas as cenas
@@ -1337,7 +1338,7 @@ function connect(){
     if(m.t==='host-status'&&!host){if(m.on)startP2P();setSt(m.on?'Conectado à sala '+ROOM:'Anfitrião offline');asked.clear();aReq.clear();fly.clear();queue=[];render()}
     if(m.t==='state'&&!host){if(m.sc!==undefined)mySc=m.sc;S=m.state||{items:[]};if(m.go)enterScene();callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
     if(m.t==='mv'){const i=S.items.find(i=>i.id===m.id);
-      if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))))){i.x=m.x;i.y=m.y;render();
+      if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))))){i.x=m.x;i.y=m.y;if(m.end&&isTok(i)){if(m.fr)i.fr=1;else delete i.fr}render();
         if(host){if(m.end)commit();else send({t:'mv',id:m.id,x:m.x,y:m.y,from:m.from})}}}
   }
   ws.onclose=()=>{setSt('Reconectando…');setTimeout(connect,2000)};
@@ -1390,9 +1391,9 @@ const up=e=>{
   if(pk&&pkT){const q=pkT;pkT=null;if(drag&&drag.pan&&!drag.moved&&!pinch)callPick(q.x,q.y)}
   if(drag&&!drag.moved&&tap){if(tap.hud)openStats(tap.id);else if(drag.pan)sel=tap.id}
   if(drag&&!drag.pan&&drag.moved){const i=drag.it;
-    if(isTok(i)){const sx=cc(i.x),sy=cc(i.y);if(!crossBlocked(i.x,i.y,sx,sy)){i.x=sx;i.y=sy}}
+    if(isTok(i)){if(e.shiftKey)i.fr=1;else{delete i.fr;const sx=cc(i.x),sy=cc(i.y);if(!crossBlocked(i.x,i.y,sx,sy)){i.x=sx;i.y=sy}}}
     if(rm&&follow&&rs){rs.p[rs.p.length-1]={x:i.x,y:i.y};drawRuler()}
-    const td=tpTry(i,drag.sx,drag.sy);if(td)tpGo(i,td);send({t:'mv',id:i.id,x:i.x,y:i.y,end:true,tp:td?1:undefined});if(host)commit()}
+    const td=tpTry(i,drag.sx,drag.sy);if(td){tpGo(i,td);delete i.fr}send({t:'mv',id:i.id,x:i.x,y:i.y,end:true,tp:td?1:undefined,fr:i.fr?1:undefined});if(host)commit()}
   if(rm&&follow&&rs&&drag&&!drag.pan&&!drag.moved){rs=null;drawRuler()}
   if(rm&&rs)shareR(true);
   drag=null;tap=null;render();save();
@@ -1414,7 +1415,7 @@ window.addEventListener('keydown', e => {
   const it = S.items.find(i => i.id === sel);
   if (!it || !mine(it)) return;
 
-  // Mover com as setas (70px = 1 quadrado do grid, ou 10px segurando Shift)
+  // Mover com as setas (70px = 1 quadrado do grid, ou 10px livre segurando Shift)
   const step = e.shiftKey ? 10 : 70;
   let moved = false; const ox = it.x, oy = it.y;
   if (!it.k) {
@@ -1425,8 +1426,9 @@ window.addEventListener('keydown', e => {
   }
   if (moved) {
     e.preventDefault();
+    if (isTok(it)) { if (e.shiftKey) it.fr = 1; else { delete it.fr; it.x = cc(it.x); it.y = cc(it.y); } }
     render();
-    const td = tpTry(it, ox, oy); if (td) tpGo(it, td); send({ t: 'mv', id: it.id, x: it.x, y: it.y, end: true, tp: td ? 1 : undefined });
+    const td = tpTry(it, ox, oy); if (td) { tpGo(it, td); delete it.fr; } send({ t: 'mv', id: it.id, x: it.x, y: it.y, end: true, tp: td ? 1 : undefined, fr: it.fr ? 1 : undefined });
     if (host) commit();
     return;
   }
