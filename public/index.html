@@ -182,6 +182,9 @@ button{font:inherit;color:inherit;cursor:pointer}
       <label style="font-size:13px">Seu nome (Mestre):
         <input type="text" id="inHostName" maxlength="20" placeholder="Mestre" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
       </label>
+      <label style="font-size:13px">Seu e-mail:
+        <input type="email" id="inHostEmail" maxlength="80" placeholder="voce@email.com" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
+      </label>
       <label style="font-size:13px">Senha do Host:
         <input type="password" id="inHostPass" placeholder="Crie ou digite a senha da sua sala" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
       </label>
@@ -192,6 +195,10 @@ button{font:inherit;color:inherit;cursor:pointer}
       <label style="font-size:13px">Seu nome (Jogador):
         <input type="text" id="inPlayerName" maxlength="20" placeholder="Jogador" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
       </label>
+      <label style="font-size:13px">Seu e-mail:
+        <input type="email" id="inPlayerEmail" maxlength="80" placeholder="voce@email.com" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
+      </label>
+      <p class="hint" style="margin:0;font-size:12px">O e-mail fica guardado só no computador do mestre, na sua pasta de jogador. Os outros jogadores não o veem.</p>
       <label style="font-size:13px">Link de convite do mestre (ou código da sala):
         <input type="text" id="inInvite" placeholder="https://.../?sala=abc123 ou abc123" style="width:100%;margin-top:4px;padding:8px;background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px">
       </label>
@@ -227,7 +234,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   </section>
   <section id="v-img" hidden>
     <p class="hint" id="fsn"></p>
-    <div class="chips" id="chips"></div><div class="chips" id="tchips"></div>
+    <div class="chips" id="chips"></div><div class="chips" id="tchips"></div><div class="chips" id="ochips" hidden></div>
     <label class="up">＋ Enviar arquivos<input id="file" type="file" multiple accept="image/*,video/*" hidden></label>
     <div id="ups"></div><div class="grid" id="lib"></div>
   </section>
@@ -257,6 +264,7 @@ const roleChoice=await new Promise(resolve=>{
   $('#inHostName').value=localStorage.vttName||'Mestre';
   $('#inPlayerName').value=localStorage.vttName||'Jogador';
   $('#inHostPass').value=sessionStorage.vttHostPass||'';
+  $('#inHostEmail').value=$('#inPlayerEmail').value=localStorage.vttEmail||'';
   const preSala=QS.get('sala');
   if(preSala){
     $('#inInvite').value=location.href;
@@ -268,19 +276,23 @@ const roleChoice=await new Promise(resolve=>{
   $('#btnGoHost').onclick=()=>{
     const pass=$('#inHostPass').value.trim();
     if(pass.length<4){err.textContent='A senha do host precisa ter pelo menos 4 caracteres.';return}
+    const email=$('#inHostEmail').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Digite um e-mail válido.';return}
     const name=($('#inHostName').value.trim()||'Mestre').slice(0,20);
-    localStorage.vttName=name; sessionStorage.vttHostPass=pass;
-    rg.hidden=true; resolve({host:true, pass, name, room:''});
+    localStorage.vttName=name; localStorage.vttEmail=email; sessionStorage.vttHostPass=pass;
+    rg.hidden=true; resolve({host:true, pass, name, email, room:''});
   };
   $('#btnGoPlayer').onclick=()=>{
     const room=parseRoom($('#inInvite').value);
     if(!room){err.textContent='Cole o link de convite enviado pelo mestre.';return}
+    const email=$('#inPlayerEmail').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Digite um e-mail válido.';return}
     const name=($('#inPlayerName').value.trim()||'Jogador').slice(0,20);
-    localStorage.vttName=name;
-    rg.hidden=true; resolve({host:false, pass:'', name, room});
+    localStorage.vttName=name; localStorage.vttEmail=email;
+    rg.hidden=true; resolve({host:false, pass:'', name, email, room});
   };
 });
-const host=roleChoice.host, HOST_PASS=roleChoice.pass;
+const host=roleChoice.host, HOST_PASS=roleChoice.pass, EMAIL=roleChoice.email;
 let ROOM=host?(localStorage['vttRoom']||=rnd(6)):roleChoice.room, KEY=host?(localStorage['vttKey']||=rnd(16)):'';
 let NAME=roleChoice.name,PH=null; // PH: verificador da senha do host (hash), guardado no HD junto da sala
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -292,7 +304,7 @@ const canDraw=()=>gm()||P().dr===1;
 const db=new Promise((ok,er)=>{const r=indexedDB.open('vtt',1);r.onupgradeneeded=()=>{r.result.createObjectStore('assets',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)});
 const tx=async(s,m,f)=>{const d=await db;return new Promise((ok,er)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>er(t.error)})};
 
-let S={items:[]}, cam={x:innerWidth/2,y:innerHeight/2,s:1}, sel=null, layerSel='token', typeSel='', lite=false, myId=null, rosterL=[], dm=false, dtool='pen', cur=null, fm=false, fPaint=false, fLast=null, ftool='c', fogD='', fSig='', fLastT=0, rm=false, rs=null, follow=false, share=false, dsg='', cfg=JSON.parse(localStorage.vttCfg||'null')||{img:1280,anim:'play'};
+let ownerSel='',S={items:[]}, cam={x:innerWidth/2,y:innerHeight/2,s:1}, sel=null, layerSel='token', typeSel='', lite=false, myId=null, rosterL=[], dm=false, dtool='pen', cur=null, fm=false, fPaint=false, fLast=null, ftool='c', fogD='', fSig='', fLastT=0, rm=false, rs=null, follow=false, share=false, dsg='', cfg=JSON.parse(localStorage.vttCfg||'null')||{img:1280,anim:'play'};
 let SCN={cur:'s1',def:'s1',list:[{id:'s1',n:'Cena 1'}]},SD={},camS={},BG=false,mySc=null; // cenas: SD guarda o estado de cada cena; S é a cena que este aparelho mostra
 const BGT=new Set(['mv','upd','dr','de','dc','fg','sc','ms','au','lk']); // pedidos de jogadores que podem ser de uma cena que o mestre não está vendo
 if(cfg.anim==='near')cfg.anim='play';else if(cfg.anim==='all')cfg.anim='full';
@@ -310,29 +322,32 @@ let idx=null,scanP=null;
 const ensure=()=>idx?null:(scanP||=scan().finally(()=>{scanP=null}));
 async function scan(){
   const m=new Map(); // só vira o índice oficial quando a leitura termina
-  const walk=async(path,l)=>{
+  const walk=async(path,l,o)=>{
     let d;try{d=await sub(path,false)}catch{return}
-    for await(const[n,h]of d.entries())if(h.kind==='file'&&n.includes('~')){const i=n.indexOf('~');m.set(n.slice(0,i),{id:n.slice(0,i),fn:n,name:n.slice(i+1).replace(/\.[^.]+$/,''),l,path})}
+    for await(const[n,h]of d.entries())if(h.kind==='file'&&n.includes('~')){const i=n.indexOf('~');m.set(n.slice(0,i),{id:n.slice(0,i),fn:n,name:n.slice(i+1).replace(/\.[^.]+$/,''),l,path,o})}
   };
-  for(const[l,f]of Object.entries(LF))for(const t of['imagens','gifs','videos','audios'])await walk([f,t],l);
-  await walk(['imagens'],'prop'); // pasta da versão antiga
+  const tipos=['imagens','gifs','videos','audios'];
+  for(const[l,f]of Object.entries(LF))for(const t of tipos)await walk([f,t],l,'');
+  await walk(['imagens'],'prop',''); // pasta da versão antiga
+  try{const pd=await sub(['pessoas'],false); // pasta de cada pessoa: pessoas/<nome>/<camada>/<tipo>
+    for await(const[pn,ph]of pd.entries())if(ph.kind==='directory')for(const[l,f]of Object.entries(LF))for(const t of tipos)await walk(['pessoas',pn,f,t],l,pn)}catch{}
   idx=m;
 }
 const openF=async e=>(await(await sub(e.path,false)).getFileHandle(e.fn)).getFile();
-const recOf=async e=>{const f=await openF(e);return{id:e.id,name:e.name,l:e.l,mime:f.type||guessM(e.fn),blob:f}};
+const recOf=async e=>{const f=await openF(e);return{id:e.id,name:e.name,l:e.l,o:e.o||'',mime:f.type||guessM(e.fn),blob:f}};
 const fsStore={
   async list(){await ensure();return Promise.all([...idx.values()].map(recOf))},
   async get(id){await ensure();const e=idx.get(id);return e&&recOf(e)},
-  async put(f,l,cb){ // devolve o id
+  async put(f,l,cb,o){ // devolve o id; o = pasta da pessoa dona do arquivo (padrão: o mestre)
     await ensure();
-    const path=[LF[l]||'props',typ(f.type)],id=uid()+uid(),fn=id+'~'+f.name.replace(/[\\/:*?"<>|~]/g,'_');
+    const own=o||ME,path=['pessoas',own,LF[l]||'props',typ(f.type)],id=uid()+uid(),fn=id+'~'+f.name.replace(/[\\/:*?"<>|~]/g,'_');
     {const w=await(await(await sub(path,true)).getFileHandle(fn,{create:true})).createWritable(),C=4<<20;for(let o=0;o<f.size;o+=C){await w.write(f.slice(o,o+C));cb&&cb(Math.min(1,(o+C)/f.size))}await w.close()}
-    idx.set(id,{id,fn,name:fn.slice(id.length+1).replace(/\.[^.]+$/,''),l,path});return id;
+    idx.set(id,{id,fn,name:fn.slice(id.length+1).replace(/\.[^.]+$/,''),l,path,o:own});return id;
   },
   async del(id){await ensure();const e=idx.get(id);if(!e)return;await(await sub(e.path,false)).removeEntry(e.fn);idx.delete(id)},
   async move(id,l){ // a camada mudou: o arquivo muda de subpasta
     await ensure();const e=idx.get(id);if(!e||e.l===l)return;
-    const f=await openF(e),np=[LF[l],typ(f.type)];
+    const f=await openF(e),np=[...(e.path[0]==='pessoas'?e.path.slice(0,2):[]),LF[l],typ(f.type)];
     await writeTo(await(await sub(np,true)).getFileHandle(e.fn,{create:true}),f);
     await(await sub(e.path,false)).removeEntry(e.fn);e.path=np;e.l=l;
   },
@@ -343,11 +358,40 @@ const fsStore={
 };
 const idbStore={
   list:()=>tx('assets','readonly',s=>s.getAll()),get:id=>tx('assets','readonly',s=>s.get(id)),
-  put:f=>tx('assets','readwrite',s=>s.put({id:uid()+uid(),name:f.name.replace(/\.[^.]+$/,''),mime:f.type,blob:f})),
+  put:(f,l,cb,o)=>tx('assets','readwrite',s=>s.put({id:uid()+uid(),name:f.name.replace(/\.[^.]+$/,''),mime:f.type,blob:f,o:o||ME})),
   del:id=>tx('assets','readwrite',s=>s.delete(id)),
   load:()=>tx('kv','readonly',s=>s.get('scene')),save:v=>tx('kv','readwrite',s=>s.put(v,'scene'))
 };
 const store=host&&FS?fsStore:idbStore;
+
+// ---------- pessoas: quem entra ganha a própria pasta (pessoas/<nome>/) com as suas imagens e um perfil.json com o e-mail ----------
+const pes={map:new Map(),used:new Set(),ready:null},whoMap=new Map(); // pes.map: e-mail -> pasta; whoMap: id do jogador -> {f: pasta, email}
+const cleanN=n=>{let s=String(n||'').replace(/[\\/:*?"<>|~.\x00-\x1f]+/g,'_').replace(/\s+/g,' ').trim().slice(0,30);if(/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(s))s='_'+s;return s||'Pessoa'};
+const lerJ=async h=>{try{return JSON.parse(await(await h.getFile()).text())}catch{return null}};
+function pesLoad(){return pes.ready||(pes.ready=(async()=>{
+  try{
+    if(host&&FS){const d=await sub(['pessoas'],false);for await(const[n,h]of d.entries())if(h.kind==='directory'){pes.used.add(n.toLowerCase());try{const j=await lerJ(await h.getFileHandle('perfil.json'));if(j&&j.email)pes.map.set(String(j.email).toLowerCase(),n)}catch{}}}
+    else{const all=(await tx('kv','readonly',s=>s.get('pessoas')))||{};for(const[f,j]of Object.entries(all)){pes.used.add(f.toLowerCase());if(j&&j.email)pes.map.set(String(j.email).toLowerCase(),f)}}
+  }catch{}
+})())}
+async function pessoa(nome,email){ // acha (ou cria) a pasta da pessoa e atualiza o perfil.json dela
+  await pesLoad();
+  email=String(email||'').trim().toLowerCase().slice(0,80);
+  let f=email&&pes.map.get(email);
+  if(!f){const base=cleanN(nome);f=base;let k=2;while(pes.used.has(f.toLowerCase()))f=base+' ('+(k++)+')';pes.used.add(f.toLowerCase());if(email)pes.map.set(email,f)} // mesmo nome com outro e-mail vira "Nome (2)"
+  const agora=new Date().toISOString(),nm=String(nome||'').slice(0,20);
+  try{
+    if(host&&FS){const d=await sub(['pessoas',f],true);let j=null;try{j=await lerJ(await d.getFileHandle('perfil.json'))}catch{}
+      await writeTo(await d.getFileHandle('perfil.json',{create:true}),JSON.stringify({nome:nm,email,primeiraEntrada:(j&&j.primeiraEntrada)||agora,ultimaEntrada:agora},null,2))}
+    else{const all=(await tx('kv','readonly',s=>s.get('pessoas')))||{},j=all[f];all[f]={nome:nm,email,primeiraEntrada:(j&&j.primeiraEntrada)||agora,ultimaEntrada:agora};await tx('kv','readwrite',s=>s.put(all,'pessoas'))}
+  }catch{}
+  return f;
+}
+async function onWho(m){ // o servidor avisa o mestre quem entrou (o e-mail só chega ao mestre)
+  if(typeof m.id!=='string')return;
+  const f=await pessoa(m.n,m.email);whoMap.set(m.id,{f,email:String(m.email||'').slice(0,80)});rostUI();
+}
+const whoOf=async id=>{let w=whoMap.get(id);if(!w){w={f:await pessoa((rosterL.find(x=>x.id===id)||{}).n||'Jogador',''),email:''};whoMap.set(id,w)}return w.f};
 if(host&&FS){
   const saved=await tx('kv','readonly',s=>s.get('dir')).catch(()=>null);
   await new Promise(ok=>{
@@ -380,6 +424,7 @@ if(host){
 // código da sala e chave ficam na pasta: o link de convite não muda mesmo se o cache for limpo
 if(host&&FS){const r=await fsStore.rj('sala.json');if(r&&r.room&&r.key){ROOM=r.room;KEY=r.key;NAME=r.name||NAME;PH=r.ph||null}else fsStore.wj('sala.json',{room:ROOM,key:KEY,name:NAME})}
 else if(host){try{PH=JSON.parse(localStorage.vttPh||'null')}catch{}}
+const ME=host?await pessoa(NAME,EMAIL):''; // pasta do mestre: pessoas/<nome do mestre>/
 if(host&&!FS&&navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if(!host)$('#inv').hidden=true;
 
@@ -1233,7 +1278,7 @@ const SCOPED=new Set(['state','mv','ms']);let ws;const send=o=>{if(host&&o.t==='
 function connect(){
   if(!location.host||!/^https?:$/.test(location.protocol)){setSt('Abra pelo servidor (npm start e http://localhost:4321), não pelo arquivo.');return}
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.binaryType='arraybuffer';
-  ws.onopen=()=>{setSt('Conectando…');send(host?{t:'host',room:ROOM,key:KEY,pass:HOST_PASS,ph:PH,name:NAME}:{t:'join',room:ROOM,name:NAME})};
+  ws.onopen=()=>{setSt('Conectando…');send(host?{t:'host',room:ROOM,key:KEY,pass:HOST_PASS,ph:PH,name:NAME}:{t:'join',room:ROOM,name:NAME,email:EMAIL})};
   ws.onmessage=ev=>{
     if(typeof ev.data!=='string')return host?upChunk(ev.data,null):chunk(ev.data);
     const m=JSON.parse(ev.data);
@@ -1248,6 +1293,7 @@ function connect(){
       return;
     }
     if(m.t==='err')setSt(m.msg);
+    if(m.t==='who'&&host)return void onWho(m);
     if(m.t==='hosted'){setSt('Sala '+ROOM);if(m.ph&&JSON.stringify(m.ph)!==JSON.stringify(PH)){PH=m.ph;if(FS)fsStore.wj('sala.json',{room:ROOM,key:KEY,name:NAME,ph:PH}).catch(()=>{});else try{localStorage.vttPh=JSON.stringify(PH)}catch{}}scnPush()}
     if(m.t==='roster'){rosterL=m.list;if(host)for(const L of[...live.values()])if(L.owner&&!rosterL.some(x=>x.id===L.owner))lvStop(L.id);rostUI();permUI();if(host&&!$('#pop').hidden&&!$('#v-scn').hidden)scnUI();if(host){if(rosterL.some(x=>x.id))for(const k of[...hlp.keys()])if(!rosterL.some(x=>x.id===k))hlp.delete(k);hjUI()}if(host&&aList().length)commit()} // commit renova o relógio dos jogadores novos
     if(m.t==='upd'&&host){const i=S.items.find(i=>i.id===m.id),g=cmOf(m.from);
@@ -1447,7 +1493,9 @@ $('#file').onchange=async e=>{
   e.target.value='';lib();
 };
 async function lib(){
-  const all=(await store.list()).filter(r=>(!layerSel||!r.l||r.l===layerSel)&&(!typeSel||typ(r.mime)===typeSel)&&!/^audio\//.test(r.mime)&&r.l!=='efeito'&&r.l!=='musica'),g=$('#lib');g.innerHTML='';
+  const full=await store.list(),owners=[...new Set(full.map(r=>r.o||'~'))],oc=$('#ochips');
+  if(host&&owners.length>1){chipRow(oc,[['','Todas as pessoas'],...owners.map(o=>[o,o==='~'?'Geral':o])],()=>ownerSel,k=>ownerSel=k);oc.hidden=false}else{oc.innerHTML='';oc.hidden=true;ownerSel=''}
+  const all=full.filter(r=>(!ownerSel||(r.o||'~')===ownerSel)&&(!layerSel||!r.l||r.l===layerSel)&&(!typeSel||typ(r.mime)===typeSel)&&!/^audio\//.test(r.mime)&&r.l!=='efeito'&&r.l!=='musica'),g=$('#lib');g.innerHTML='';
   $('#fsn').textContent=host&&FS?'📁 Pasta: '+dir.name:'⚠ Este navegador não permite escolher pasta; as imagens ficam no armazenamento do navegador. Use Chrome ou Edge no computador para guardá-las no HD.';
   if(!(host&&FS)&&navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>$('#fsn').textContent+=' (usando '+(e.usage/1048576|0)+' MB de '+(e.quota/1048576|0)+' MB)');
   if(!all.length)g.innerHTML='<p class="hint">Nada aqui ainda. Envie imagens, GIFs ou vídeos: eles ficam salvos na pasta da mesa.</p>';
@@ -1455,7 +1503,7 @@ async function lib(){
     const d=document.createElement('div');d.className='th';
     const m=document.createElement(r.mime.startsWith('video')?'video':'img');m.src=URL.createObjectURL(r.blob);if(m.tagName==='VIDEO')m.muted=true;
     const x=document.createElement('button');x.className='x';x.textContent='🗑';
-    const n=document.createElement('span');n.textContent=r.name;d.append(m,x,n);
+    const n=document.createElement('span');n.textContent=r.o&&owners.length>1?r.name+' · '+r.o:r.name;d.append(m,x,n);
     d.onclick=async ev=>{
       if(ev.target===x){if(confirm('Apagar "'+r.name+'" da biblioteca?')){await store.del(r.id);lib()}return}
       await add(r);pop(false);
@@ -1515,7 +1563,7 @@ function refreshAll(){dropLv();if(host){idx=null;commit()}else{startP2P();send({
 $('#rf').onclick=refreshAll;
 function rostUI(){
   const nmS=id=>{const s=host&&SCN.list.find(x=>x.id===id);return s?s.n:''};
-  $('#rost').innerHTML=(S.sn?`<div>🎬 ${esc(S.sn)}</div>`:'')+rosterL.map(p=>`<div class="${p.on?'':'off'}">${p.h?'👑':cmOf(p.id)?'⭐':'●'} ${esc(p.n)}${host&&SCN.list.length>1&&!p.h&&nmS(p.sc)?' <small>· '+esc(nmS(p.sc))+'</small>':''}</div>`).join('')
+  $('#rost').innerHTML=(S.sn?`<div>🎬 ${esc(S.sn)}</div>`:'')+rosterL.map(p=>`<div class="${p.on?'':'off'}"${host&&whoMap.get(p.id)?` title="${esc(whoMap.get(p.id).email)}"`:''}>${p.h?'👑':cmOf(p.id)?'⭐':'●'} ${esc(p.n)}${host&&SCN.list.length>1&&!p.h&&nmS(p.sc)?' <small>· '+esc(nmS(p.sc))+'</small>':''}</div>`).join('')
 }
 function permUI(){
   const p=P();document.querySelectorAll('#v-perm [data-p]').forEach(c=>c.checked=!!p[c.dataset.p]);
@@ -1570,13 +1618,13 @@ async function upChunk(ab,from){
   t.p[h.i]=ab.slice(4+hl);if(++t.c<h.n)return;ups.delete(h.up);
   if(h.aud){
     if(!['sfx','mus'].includes(h.aud)||!/^(audio|video)\//.test(h.mime))return;
-    const af=new File(t.p,String(h.name).slice(0,80),{type:h.mime}),aid=await store.put(af,h.aud==='sfx'?'efeito':'musica'),asc=(rosterL.find(x=>x.id===from)||{}).sc||h.sc;
+    const af=new File(t.p,String(h.name).slice(0,80),{type:h.mime}),aid=await store.put(af,h.aud==='sfx'?'efeito':'musica',null,await whoOf(from)),asc=(rosterL.find(x=>x.id===from)||{}).sc||h.sc;
     urls.set(aid,URL.createObjectURL(af));
     inSc(asc,()=>{if(S.au&&S.au.l.length>=200)return;aPush({id:uid(),k:h.aud,n:af.name.replace(/\.[^.]+$/,''),a:aid,m:h.mime,v:1,lp:h.aud==='mus'?1:0,st:'s',ts:0,pa:0,tr:0});commit()});
     audSync();toast('Novo áudio de um jogador: '+af.name);return;
   }
   if(!/^(image|video)\//.test(h.mime))return;
-  const f=new File(t.p,String(h.name).slice(0,80),{type:h.mime}),l=LAYERS.some(x=>x[0]===h.l)&&(g||h.l==='token'||h.l==='montaria')?h.l:'token',id=await store.put(f,l);
+  const f=new File(t.p,String(h.name).slice(0,80),{type:h.mime}),l=LAYERS.some(x=>x[0]===h.l)&&(g||h.l==='token'||h.l==='montaria')?h.l:'token',id=await store.put(f,l,null,await whoOf(from));
   const u=URL.createObjectURL(f),d=await dims(u,h.mime),c=Number.isFinite(+h.x)&&Number.isFinite(+h.y)?{x:Math.max(-1e5,Math.min(1e5,+h.x)),y:Math.max(-1e5,Math.min(1e5,+h.y))}:toW(innerWidth/2,innerHeight/2),w=l==='mapa'?Math.min(d.w,SIZE.mapa):SIZE[l];
   urls.set(id,u);const tsc=(rosterL.find(x=>x.id===from)||{}).sc||h.sc;
   inSc(tsc,()=>{S.items.push({id:uid(),a:id,l,m:h.mime,n:f.name.replace(/\.[^.]+$/,''),x:c.x,y:c.y,w,h:w*d.h/d.w,r:0});render();commit()});toast('Novo arquivo de um jogador: '+f.name);

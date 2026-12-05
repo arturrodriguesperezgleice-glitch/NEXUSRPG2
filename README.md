@@ -24,6 +24,21 @@ Abra `http://localhost:4321` no Chrome ou Edge. Escolha **👑 Sou Host** e crie
 - **Jogador**: 🎲 Sou Player + link de convite (ou só o código da sala). O mestre gera o link em **🔗 Convite**.
 - Na aba **📋 Ficha** da janela do token (toque na barra de vida ou nos ⋯) você escreve nome, classe, origem e descrição. Fica salva no próprio token.
 
+## Pessoas e pastas
+Quem entra (mestre ou jogador) informa **nome e e-mail**. Cada pessoa ganha a própria pasta dentro da pasta da mesa:
+```
+MesaRPG/
+├─ cena.json  sala.json
+└─ pessoas/
+   ├─ Mestre/   perfil.json  tokens/imagens/…  mapas/…  props/…
+   └─ Fulano/   perfil.json  tokens/imagens/…  tokens/gifs/…  efeitos/audios/…
+```
+- O `perfil.json` guarda nome, e-mail, primeira e última entrada. O e-mail fica só no HD do mestre: o servidor apenas o repassa ao mestre (e esquece ao desconectar) e os outros jogadores não o veem. Passe o mouse no nome da pessoa na lista de presentes para ver o e-mail. O e-mail não é confirmado (ninguém precisa clicar em link).
+- Arquivos que um jogador envia (imagens, GIFs, vídeos, músicas e efeitos) vão para a pasta dele. Os do mestre vão para a pasta do mestre.
+- A pessoa é reconhecida pelo **e-mail**: mesmo e-mail, mesma pasta, mesmo se mudar o nome. Mesmo nome com e-mail diferente vira `Nome (2)`.
+- Na biblioteca de imagens aparecem filtros por pessoa. Arquivos de versões antigas, que estão direto em `mapas/`, `tokens/` etc., continuam aparecendo em “Geral”.
+- Sem pasta (Firefox, Safari, celular), a mesma organização vale dentro do armazenamento do navegador.
+
 ## Cenas
 No menu, **🎬 Cenas**. Cada cena é um mapa separado, e cada jogador só vê a cena em que está.
 - **Criar**: escolha um mapa da biblioteca (só aparecem mapas), envie um mapa novo ou crie uma cena com mapa vazio. Dê um nome se quiser.

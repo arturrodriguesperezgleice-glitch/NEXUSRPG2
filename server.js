@@ -58,6 +58,8 @@ const bcast = (r, o, skip) => r.players.forEach((p, id) => id !== skip && send(p
 const scOf = (r, p) => p.scene || r.def || null;
 const sk = sc => sc || '_';
 const toScene = (r, sc, o, skip) => { const s = sc || r.def || null; r.players.forEach((p, id) => id !== skip && scOf(r, p) === s && send(p, o)); };
+const EMAIL_OK = e => typeof e === 'string' && e.length <= 80 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+const quem = p => ({ t: 'who', id: p.id, n: p.name, email: p.email }); // o e-mail só vai para o mestre (nunca no roster dos jogadores)
 const sendScene = (r, p) => { const s = scOf(r, p); send(p, { t: 'state', sc: s, go: 1, state: r.states.get(sk(s)) || { items: [] } }); };
 const roster = r => {
   const o = { t: 'roster', list: [{ n: r.hostName || 'Mestre', h: 1, on: !!r.host }, ...[...r.players.values()].map(p => ({ id: p.id, n: p.name, on: 1, sc: scOf(r, p) }))] };
@@ -108,15 +110,18 @@ wss.on('connection', (ws, req) => {
       if (r.host && r.host !== ws) r.host.close();
       r.host = ws; ws.room = m.room; ws.name = r.hostName = String(m.name || 'Mestre').slice(0, 20);
       send(ws, { t: 'hosted', ph: phDe(senhas.get(m.room)) });
+      r.players.forEach(p => send(ws, quem(p)));
       bcast(r, { t: 'host-status', on: true });
       roster(r);
     } else if (m.t === 'join') {
       const r = rooms.get(m.room);
       if (!r) return send(ws, { t: 'err', msg: 'Sala não encontrada. Peça um novo convite ao mestre.' });
-      r.players.set(ws.id, ws); ws.room = m.room; ws.name = String(m.name || 'Jogador').slice(0, 20);
+      if (!EMAIL_OK(m.email)) return send(ws, { t: 'err', msg: 'Informe um e-mail válido para entrar.' });
+      r.players.set(ws.id, ws); ws.room = m.room; ws.name = String(m.name || 'Jogador').slice(0, 20); ws.email = m.email.trim();
       const back = r.last.get(ws.name.toLowerCase()); // quem caiu e voltou retorna para a própria cena
       if (back && (!r.valid || r.valid.has(back))) ws.scene = back;
       const sc = scOf(r, ws);
+      send(r.host, quem(ws));
       send(ws, { t: 'joined', id: ws.id, sc, state: r.states.get(sk(sc)) || null, hostOn: !!r.host });
       roster(r);
     } else if (!room) {
