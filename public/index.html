@@ -16,6 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .it>.m{width:100%;height:100%;object-fit:fill;display:block;-webkit-user-drag:none;pointer-events:none}
 .it.ld{background:#3a3028;outline:1px dashed var(--ln)}
 .it.sel>.m{outline:2px solid var(--br);outline-offset:2px}
+.it.hd{opacity:.4}.it.hd::before{content:'👻';position:absolute;right:2px;top:2px;font-size:13px;z-index:3;pointer-events:none}
 .it.lk::after{content:'🔒';position:absolute;left:2px;top:2px;font-size:11px;pointer-events:none}
 .hud{position:absolute;left:0;right:0;top:100%;text-align:center}
 .hb{position:relative;height:10px;margin-top:3px;background:#000b;border-radius:5px;overflow:hidden}
@@ -116,7 +117,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <button class="fab" id="menu">☰ Menu</button><button class="fab" id="rf" title="Recarregar imagens">⟳</button><button class="fab" id="au" title="Músicas e efeitos sonoros">🎵</button><button class="fab" id="cam" title="Câmera e tela do PC">📷</button><button class="fab" id="tab" title="Aba do Chrome com áudio">🌐</button><button class="fab" id="hj" hidden title="Chamar os jogadores para ajudar com a internet">🤝 Ajuda comunitária</button>
 <span id="st"></span>
 <button class="fab" id="inv">🔗 Convite</button><button class="fab" id="lt">⚡ Leve</button><button class="fab" id="hs" hidden title="Seu contrato de ajuda comunitária"></button>
-<div id="bar" hidden><span id="bn"></span><select id="bl" class="ho"></select><button id="bk" data-a="k"></button><button id="bq" hidden data-a="q" title="Qualidade do áudio (kbps): toque para trocar">🎚</button><button id="bpr" hidden data-a="pr" title="Priorizar áudio: o vídeo atrasa de 3 a 6 s, mas o som não falha">🎧</button><button id="bau" hidden data-a="au" title="Som do vídeo (ligar/desligar)">🔇</button><button class="ho" data-a="-">−</button><button class="ho" data-a="+">+</button><button class="ho" data-a="r">↻</button><button class="ho" data-a="d">🗑</button></div>
+<div id="bar" hidden><span id="bn"></span><select id="bl" class="ho"></select><button id="bk" data-a="k"></button><button id="bhd" hidden data-a="hd" title="Esconder dos jogadores (você continua vendo, transparente)">👻</button><button id="bq" hidden data-a="q" title="Qualidade do áudio (kbps): toque para trocar">🎚</button><button id="bpr" hidden data-a="pr" title="Priorizar áudio: o vídeo atrasa de 3 a 6 s, mas o som não falha">🎧</button><button id="bau" hidden data-a="au" title="Som do vídeo (ligar/desligar)">🔇</button><button class="ho" data-a="-">−</button><button class="ho" data-a="+">+</button><button class="ho" data-a="r">↻</button><button class="ho" data-a="d">🗑</button></div>
 <div id="rost"></div>
 <div id="sw" hidden><div class="pn"><header><button class="sq" id="sx" aria-label="Fechar">✕</button><h2 id="sn">Token</h2></header>
 <div class="chips" id="swt"><button data-st="s" class="on">Status</button><button data-st="f">📋 Ficha</button></div><div id="sws">
@@ -413,7 +414,7 @@ function render(){
     if(i.lv)lvShow(e,m,i);else if(u){if(m.dataset.u!==u){m.src=u;m.dataset.u=u;e.classList.remove('ld');m.play&&m.play().catch(()=>{})}}else{e.classList.add('ld');m.removeAttribute('src');delete m.dataset.u;let g=e.querySelector('.pg');if(!g){g=document.createElement('div');g.className='pg';g.innerHTML='<span class="t"></span><div class="pb"><i></i></div>';e.append(g)}pgSet(g,i.a);want(i.a)}
     Object.assign(e.style,{left:i.x-i.w/2+'px',top:i.y-i.h/2+'px',width:i.w+'px',height:i.h+'px'});
     m.style.transform=`rotate(${i.r||0}deg)`;
-    e.classList.toggle('sel',i.id===sel);e.classList.toggle('lk',!!i.k);
+    e.classList.toggle('sel',i.id===sel);e.classList.toggle('lk',!!i.k);e.classList.toggle('hd',!!i.hd);
     let H=e.querySelector('.hud');
     if(i.l==='token'){
       if(!H){H=document.createElement('div');H.className='hud';e.append(H)}
@@ -424,7 +425,7 @@ function render(){
   }
   const it=S.items.find(i=>i.id===sel),show=it&&(mine(it)||(it.lv&&!host));$('#bar').hidden=!show;
   if(show){$('#bn').textContent=it.n;$('#bl').value=it.l;$('#bk').textContent=it.k?'🔓':'🔒';$('#bk').hidden=(!gm()&&it.l==='mapa')||!mine(it);{const lp=!host&&!!it.lv,sc=lvPr.get(it.lv)||0,b=$('#bpr');b.hidden=!lp;b.classList.toggle('on',!!sc);b.textContent=sc?'🎧 '+sc+'s':'🎧';const q=$('#bq');q.hidden=!lp;const kb=lvQ.get(it.lv)||128;q.textContent='🎚 '+kb+'k';q.title=kb>128?'Qualidade do áudio: acima de 128k o som extra vem de outro jogador (alivia o mestre). Toque para trocar.':'Qualidade do áudio (kbps): toque para trocar'}const iv=!!it.yt||(kinds.get(it.a)||it.m).startsWith('video');$('#bau').hidden=!(gm()&&iv);$('#bau').textContent=it.au?'🔊':'🔇'}
-  document.querySelectorAll('.ho').forEach(e=>e.hidden=!gm());
+  document.querySelectorAll('.ho').forEach(e=>e.hidden=!gm());$('#bhd').hidden=!host;
   if(host&&live.size)for(const[id,L]of live)if(!L.pend&&!Object.values(SD).some(o=>(o.items||[]).some(i=>i.lv===id)))setTimeout(()=>lvStop(id),0);
   $('#cam').hidden=$('#tab').hidden=!okP('cv');if(!okP('cv')){$('#cp').hidden=true;$('#tp').hidden=true} // item apagado: encerra a transmissão
   const sg=(S.draw||[]).map(s=>s.id).join();if(sg!==dsg){dsg=sg;drawAll()}
@@ -1226,7 +1227,9 @@ for(const b of['#clist','#tlist'])$(b).onclick=e=>{
 };
 
 // ---------- rede ----------
-const SCOPED=new Set(['state','mv','ms']);let ws;const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(host&&o.sc===undefined&&SCOPED.has(o.t)?{...o,sc:SCN.cur}:o)); // mensagens do mestre sobre o mapa vão só para quem está na cena
+const SCOPED=new Set(['state','mv','ms']);let ws;const send=o=>{if(host&&o.t==='state'&&o.state&&(o.state.items||[]).some(i=>i.hd))o={...o,state:{...o.state,items:o.state.items.filter(i=>!i.hd)}}; // tokens escondidos nunca saem do mestre
+  if(host&&o.t==='mv'&&S.items.some(i=>i.id===o.id&&i.hd))return;
+  return ws&&ws.readyState===1&&ws.send(JSON.stringify(host&&o.sc===undefined&&SCOPED.has(o.t)?{...o,sc:SCN.cur}:o))}; // mensagens do mestre sobre o mapa vão só para quem está na cena
 function connect(){
   if(!location.host||!/^https?:$/.test(location.protocol)){setSt('Abra pelo servidor (npm start e http://localhost:4321), não pelo arquivo.');return}
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.binaryType='arraybuffer';
@@ -1393,6 +1396,7 @@ function applyP(i,p,h){for(const k in p){
   else if(h&&(k==='w'||k==='h'))i[k]=Math.max(10,Math.min(8000,+p[k]||0));
   else if(h&&k==='r')i.r=(((+p.r||0)%360)+360)%360;
   else if(h&&k==='au')i.au=p.au?1:0
+  else if(host&&h&&k==='hd')i.hd=p.hd?1:0 // esconder do jogador: só o mestre
   else if(h&&k==='del')i.del=1}}
 function patch(id,p){
   const i=S.items.find(i=>i.id===id);if(!i)return;
@@ -1407,6 +1411,7 @@ $('#bar').onclick=e=>{
   if(a==='pr')return lvPrio(i);
   if(a==='q')return lvQual(i);
   if(a==='k'&&mine(i))return patch(i.id,{k:i.k?0:1});
+  if(a==='hd'&&host){patch(i.id,{hd:i.hd?0:1});return toast(i.hd?'Token escondido dos jogadores.':'Token visível para todos.')}
   if(!gm())return;
   if(a==='au')return patch(i.id,{au:i.au?0:1});
   if(a==='+'||a==='-'){const f=a==='+'?1.15:1/1.15;patch(i.id,{w:i.w*f,h:i.h*f})}
