@@ -476,7 +476,10 @@ function render(){
   const sg=(S.draw||[]).map(s=>s.id).join();if(sg!==dsg){dsg=sg;drawAll()}
   rostUI();if(!$('#pop').hidden&&!$('#v-perm').hidden)permUI();callPin();tpDraw();
 }
-const applyCam=()=>{$('#world').style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;if(rs||rem.size)drawRuler();callPin()};
+// grid infinito: o #grid só cobre a área visível (mais uma folga) e acompanha a câmera, sempre alinhado aos múltiplos de 70
+const gridUpd=()=>{const g=$('#grid').style,G=70,s=cam.s;g.left=Math.floor(-cam.x/s/G)*G-G+'px';g.top=Math.floor(-cam.y/s/G)*G-G+'px';g.width=Math.ceil(innerWidth/s/G)*G+3*G+'px';g.height=Math.ceil(innerHeight/s/G)*G+3*G+'px'};
+const applyCam=()=>{$('#world').style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;gridUpd();if(rs||rem.size)drawRuler();callPin()};
+addEventListener('resize',gridUpd);gridUpd();
 const toW=(cx,cy)=>({x:(cx-cam.x)/cam.s,y:(cy-cam.y)/cam.s});
 function zoomAt(cx,cy,s){s=Math.min(4,Math.max(.1,s));const w=toW(cx,cy);cam.s=s;cam.x=cx-w.x*s;cam.y=cy-w.y*s;applyCam()}
 
