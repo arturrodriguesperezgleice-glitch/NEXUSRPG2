@@ -494,7 +494,8 @@ async function want(a){
   if(asked.has(a))return;asked.add(a);
   if(host){let r=await store.get(a).catch(()=>null);if(!r){idx=null;r=await store.get(a).catch(()=>null)} // não achou: relê a pasta e tenta de novo
     if(r){urls.set(a,URL.createObjectURL(r.blob));render()}else{prog.set(a,'não encontrado ('+a.slice(0,6)+')');pgUpd(a)}}
-  else p2pWait.then(()=>send({t:'need',a,lv:2}));
+  else{const K=a+'|2',ask=f=>p2pWait.then(()=>send({t:'need',a,lv:2,ws:f}));ask(0);
+    const w=n=>setTimeout(()=>{if(urls.has(a)||!asked.has(a)||n>10)return;if(Date.now()-(rx.get(K)||0)>10000){parts.delete(K);ask(1)}w(n+1)},12000);w(0)} // se parar, pede de novo pelo servidor
 }
 async function mkLite(r,max){
   const ck=r.id+':'+max;if(liteC.has(ck))return liteC.get(ck);
@@ -567,9 +568,9 @@ async function recAnim(r,max){
   }catch{return r}
   finally{try{rec&&rec.state!=='inactive'&&rec.stop()}catch{}st&&st.getTracks().forEach(t=>t.stop());dec&&dec.close();vid&&vid.pause();tmp&&URL.revokeObjectURL(tmp)}
 }
-async function serve(a,to,lv,mx){srvN++;try{return await serve0(a,to,lv,mx)}finally{srvN--}}
-async function serve0(a,to,lv,mx){
-  const pe=peers.get(to);
+async function serve(a,to,lv,mx,fw){srvN++;try{return await serve0(a,to,lv,mx,fw)}finally{srvN--}}
+async function serve0(a,to,lv,mx,fw){
+  const pe=fw?null:peers.get(to); // fw: o jogador pediu de novo, manda pelo servidor
   let r=await store.get(a);if(!r)return;
   if(lv===3){const l=await mkAnim(r,Math.min(Math.max(+mx||1280,160),8192));r={...r,blob:l.blob,mime:l.mime}}
   else if(lv<2){const l=await mkLite(r,lv?Math.min(Math.max(+mx||1280,160),8192):160);r={...r,blob:l.blob,mime:l.mime}}
@@ -579,15 +580,17 @@ async function serve0(a,to,lv,mx){
     const h=new TextEncoder().encode(JSON.stringify({to,a,i,n,mime:r.mime,lv})),p=buf.subarray(i*C,(i+1)*C),o=new Uint8Array(4+h.length+p.length);
     new DataView(o.buffer).setUint32(0,h.length);o.set(h,4);o.set(p,4+h.length);
     const c=pe&&pe.dc,t=c&&c.readyState==='open'?c:ws;
-    while(t.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,50));
+    let w=0;while(t.bufferedAmount>1e6&&w<100){await new Promise(r=>setTimeout(r,50));w++}
+    if(w>=100&&t!==ws){i=-1;pe.dc=null;continue} // conexão direta travada: recomeça pelo servidor
     t.send(o);
   }
 }
 const fpT=new Map(); // arquivos pedidos a outro jogador: id -> {t (relógio de espera), fb (plano B: pedir ao mestre)}
+const rx=new Map();
 function chunk(ab){
   const hl=new DataView(ab).getUint32(0),h=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,hl)));
   if(!lite&&h.lv!==2)return;
-  const K=h.a+'|'+h.lv;let t=parts.get(K);if(!t){t={p:[],c:0};parts.set(K,t)}
+  const K=h.a+'|'+h.lv;rx.set(K,Date.now());let t=parts.get(K);if(!t){t={p:[],c:0};parts.set(K,t)}
   if(!t.p[h.i])t.c++;t.p[h.i]=ab.slice(4+hl);prog.set(h.a,t.c/h.n);pgUpd(h.a);
   const fw=fpT.get(K);if(fw){clearTimeout(fw.t);if(t.c>=h.n)fpT.delete(K);else fw.t=setTimeout(fw.fb,7000)}
   if(t.c===h.n){parts.delete(K);got(h.a,h.lv,URL.createObjectURL(new Blob(t.p,{type:h.mime})),h.mime)}
@@ -595,7 +598,7 @@ function chunk(ab){
 
 // ---------- modo leve: carrega só o que está na tela, em níveis de qualidade ----------
 // nível 0 = miniatura, 1 = leve (imagem parada), 2 = original (GIFs e vídeos animados)
-let queue=[];
+let queue=[];const fw=new Set();
 function got(a,lv,u,mime){
   let L=lvls.get(a);if(!L)lvls.set(a,L=[]);
   if(L[lv])URL.revokeObjectURL(L[lv].u);L[lv]={u,mime};
@@ -616,8 +619,8 @@ function pump(){
     if(q.lv===3?[...fly].some(k=>k.endsWith('|3')):(busy>=2||(q.lv===2&&[...fly].some(k=>k.endsWith('|2')))))break;
     queue.shift();const k=q.a+'|'+q.lv;
     if(fly.has(k)||(lvls.get(q.a)||[])[q.lv])continue;
-    fly.add(k);setTimeout(()=>{if(fly.delete(k))pump()},q.lv===3?150000:25000);
-    p2pWait.then(()=>send({t:'need',a:q.a,lv:q.lv,mx:cfg.img||4096}));
+    fly.add(k);const lim=q.lv===3?150000:25000,ck=n=>setTimeout(()=>{if(!fly.has(k))return;if(Date.now()-(rx.get(k)||0)<10000&&n<20){ck(n+1);return}parts.delete(k);if(fly.delete(k)){fw.add(k);pump()}},lim);ck(0);
+    p2pWait.then(()=>send({t:'need',a:q.a,lv:q.lv,mx:cfg.img||4096,ws:fw.delete(k)?1:0}));
   }
 }
 function manage(){
@@ -740,7 +743,7 @@ function fNeed(m){
     fBusy.set(h,(fBusy.get(h)||0)+1);setTimeout(()=>fBusy.set(h,Math.max(0,(fBusy.get(h)||1)-1)),20000);
     H.add(m.from);send({t:'sig',to:m.from,d:{k:'fp',go:h,a:m.a,lv,mx:m.mx}});return;
   }
-  serve(m.a,m.from,lv,m.mx);
+  serve(m.a,m.from,lv,m.mx,m.ws);
 }
 
 // ---------- áudio: músicas e efeitos sonoros (o mestre controla, todos ouvem) ----------
