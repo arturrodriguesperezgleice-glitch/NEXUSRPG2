@@ -647,7 +647,10 @@ function manage(){
 }
 
 // ---------- conexão direta (WebRTC): os arquivos não passam pelo Render ----------
-const ICE=[{urls:'stun:stun.l.google.com:19302'}],peers=new Map();
+// STUN acha o caminho direto; o TURN é o plano B quando o roteador/operadora do jogador bloqueia a ligação direta (sem ele, a transmissão fica em "conectando…").
+// Este TURN é público e gratuito (Open Relay): serve para testar. Para uso sério, troque pelas suas credenciais (ex.: plano grátis da Metered ou Cloudflare).
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:global.stun.twilio.com:3478']},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],peers=new Map();
 let pc=null,pdc=null,rtcOk;const p2pWait=new Promise(r=>{rtcOk=r;setTimeout(r,3000)});
 function startP2P(){
   if(!window.RTCPeerConnection)return;
@@ -1217,7 +1220,7 @@ setInterval(()=>{ // limpa o que não existe mais e tenta de novo o que não con
   let redo=false;
   for(const[id,c]of[...lvConn]){
     if(!S.items.some(i=>i.lv===id))lvDrop(id);
-    else if(c.pc.connectionState!=='connected'&&Date.now()-c.t>(c.via?8000:12000)){if(c.via)lvDirect.add(id);lvDrop(id);redo=true}
+    else if(c.pc.connectionState!=='connected'&&Date.now()-c.t>(c.via?12000:30000)){if(c.via)lvDirect.add(id);lvDrop(id);redo=true}
   }
   if(redo)render();lvReport();
 },4000);
@@ -1228,7 +1231,7 @@ function lvShow(e,m,i){
     e.classList.add('ld');if(m.srcObject)m.srcObject=null;
     let g=e.querySelector('.pg');if(!g){g=document.createElement('div');g.className='pg';g.innerHTML='<span class="t"></span><div class="pb ind"><i></i></div>';e.append(g)}
     const stop=!host&&lite&&cfg.anim==='stop';
-    g.firstChild.textContent=host?'transmissão encerrada':stop?'ao vivo (parado no modo leve)':'conectando…';
+    {const lc=lvConn.get(i.lv);g.firstChild.textContent=host?'transmissão encerrada':stop?'ao vivo (parado no modo leve)':'conectando…'+(lc&&lc.pc.iceConnectionState==='failed'?' (rede bloqueou, tentando de novo)':'')}
     if(!host&&!stop)lvEnsure(i.lv);
   }
 }
