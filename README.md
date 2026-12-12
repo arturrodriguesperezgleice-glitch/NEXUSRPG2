@@ -22,6 +22,8 @@ Abra `http://localhost:4321` no Chrome ou Edge. Escolha **👑 Sou Host** e crie
 ## Entrar na mesa
 - **Mestre**: 👑 Sou Host + senha (a da primeira vez vira a senha da sala; depois é só repetir). Na primeira vez escolha uma pasta (subpasta nova, ex.: `Downloads/MesaRPG`; o Chrome não aceita Downloads/Documentos/Desktop em si).
 - **Jogador**: 🎲 Sou Player + link de convite (ou só o código da sala). O mestre gera o link em **🔗 Convite**.
+- **↔ Espelhar (flip)**: ao tocar num item, o botão ↔ da barra (ou a tecla **F**) vira a imagem de lado. Vale para jogadores nos tokens que podem mover.
+- **Clique pelo contorno**: a parte transparente de uma imagem não pega mais o clique; só o desenho conta. O token de um jogador deixa de ficar preso atrás do bloco vazio de outro. A seleção também mostra o contorno da imagem, não um retângulo. Vídeos e imagens ainda carregando continuam valendo pelo bloco inteiro.
 - Na aba **📋 Ficha** da janela do token (toque na barra de vida ou nos ⋯) você escreve nome, classe, origem e descrição. Fica salva no próprio token.
 
 ## Pessoas e pastas
