@@ -103,12 +103,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 #fv{z-index:14}#fv .pn{max-height:92vh;width:min(460px,94%)}#fvq{margin-bottom:8px}.fi{display:block;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid var(--ln);border-radius:8px;background:#0003}.fi small{display:block;opacity:.75;font-size:12px}.fk b{color:var(--br);font:700 12px Cinzel,serif;text-transform:uppercase}.fk p{margin:2px 0 10px;white-space:pre-wrap;line-height:1.4}
 .tpm{position:absolute;width:70px;height:70px;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:52px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 6px #7af)}.tpm i{position:absolute;right:-2px;bottom:-2px;font:700 11px sans-serif;font-style:normal;background:#000b;color:#fff;border-radius:8px;padding:1px 5px}.tpi{width:auto;height:auto;transform:translate(-50%,0)}.tpi i{position:static;font-size:12px}
 .fk label{display:grid;gap:3px;margin:8px 0;font-size:13px}.fk input,.fk textarea{background:#0004;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:8px;font:inherit;width:100%}
+#fm{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
+#fm .pn{width:min(440px,94%);height:auto;max-height:88vh;overflow:auto;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.fmh{color:var(--br);font-family:Cinzel,serif;margin:14px 0 4px}
+.fmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.fmt{position:relative;border:2px solid var(--ln);border-radius:8px;background:#0004;cursor:pointer;padding:4px;text-align:center;font-size:11px}
+.fmt.on{border-color:var(--br)}.fmt img,.fmt video{width:100%;height:68px;object-fit:contain;display:block;pointer-events:none}
+.fmt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}.pg2{height:68px;display:grid;place-items:center;opacity:.6}
+.fmt .x{position:absolute;top:2px;right:2px;border:0;background:#000a;color:var(--tx);border-radius:5px;padding:1px 5px;cursor:pointer}
+.it.gm>.m{filter:drop-shadow(0 0 2px #6cf) drop-shadow(0 0 2px #6cf)}
+.lvp{width:100%;max-height:190px;background:#000;border-radius:6px;object-fit:contain}
+#clk{position:fixed;z-index:4;left:10px;top:max(56px,calc(env(safe-area-inset-top) + 46px));background:#000a;border:1px solid var(--ln);border-radius:8px;padding:3px 9px;font-size:13px}
+#tm{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
+#tm .pn{width:min(420px,94%);height:auto;max-height:88vh;overflow:auto;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:12px}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="vp"><div id="world">
   <div class="layer" id="L-mapa"></div><div id="grid"></div>
   <svg id="dr" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg><svg id="dm" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg><svg id="dp" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg>
-  <div class="layer" id="L-prop"></div><div class="layer" id="L-tp"></div><div class="layer" id="L-montaria"></div>
+  <div class="layer" id="L-prop"></div><div class="layer" id="L-tp"></div><div class="layer" id="L-montaria"></div><canvas id="nightc" width="160" height="160" style="position:absolute;left:-5600px;top:-5600px;width:11200px;height:11200px;pointer-events:none"></canvas>
   <div class="layer" id="L-token"></div><div class="layer" id="L-nota"></div>
   <div id="cpin" hidden style="position:absolute;font-size:34px;line-height:1;pointer-events:none;z-index:9;transform-origin:50% 100%">📍</div>
   <canvas id="fogc" width="160" height="160" style="position:absolute;left:-5600px;top:-5600px;width:11200px;height:11200px;pointer-events:none"></canvas>
@@ -117,15 +130,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 <button class="fab" id="menu">☰ Menu</button><button class="fab" id="rf" title="Recarregar imagens">⟳</button><button class="fab" id="au" title="Músicas e efeitos sonoros">🎵</button><button class="fab" id="cam" title="Câmera e tela do PC">📷</button><button class="fab" id="tab" title="Aba do Chrome com áudio">🌐</button><button class="fab" id="hj" hidden title="Chamar os jogadores para ajudar com a internet">🤝 Ajuda comunitária</button>
 <span id="st"></span>
 <button class="fab" id="inv">🔗 Convite</button><button class="fab" id="lt">⚡ Leve</button><button class="fab" id="hs" hidden title="Seu contrato de ajuda comunitária"></button>
-<div id="bar" hidden><span id="bn"></span><select id="bl" class="ho"></select><button id="bk" data-a="k"></button><button id="bhd" hidden data-a="hd" title="Esconder dos jogadores (você continua vendo, transparente)">👻</button><button id="bq" hidden data-a="q" title="Qualidade do áudio (kbps): toque para trocar">🎚</button><button id="bpr" hidden data-a="pr" title="Priorizar áudio: o vídeo atrasa de 3 a 6 s, mas o som não falha">🎧</button><button id="bau" hidden data-a="au" title="Som do vídeo (ligar/desligar)">🔇</button><button data-a="fl" title="Espelhar (flip) — tecla F">↔</button><button class="ho" data-a="-">−</button><button class="ho" data-a="+">+</button><button class="ho" data-a="r">↻</button><button class="ho" data-a="d">🗑</button></div>
+<div id="bar" hidden><span id="bn"></span><select id="bl" class="ho"></select><button id="bk" data-a="k"></button><button id="bhd" hidden data-a="hd" title="Esconder dos jogadores (você continua vendo, transparente)">👻</button><button id="bq" hidden data-a="q" title="Qualidade do áudio (kbps): toque para trocar">🎚</button><button id="bpr" hidden data-a="pr" title="Priorizar áudio: o vídeo atrasa de 3 a 6 s, mas o som não falha">🎧</button><button id="bau" hidden data-a="au" title="Som do vídeo (ligar/desligar)">🔇</button><button data-a="fl" title="Espelhar (flip) — tecla F">↔</button><button data-a="fm" title="Laço e imagens adicionais">🔗</button><button class="ho" data-a="-">−</button><button class="ho" data-a="+">+</button><button class="ho" data-a="r">↻</button><button class="ho" data-a="d">🗑</button></div>
 <div id="rost"></div>
+<div id="clk" hidden></div>
+<div id="tm" hidden><div class="pn"><header><button class="sq" id="tmx" aria-label="Fechar">✕</button><h2>Horário do dia</h2></header>
+<p id="tmc" style="font-size:34px;text-align:center;margin:4px 0">12:00</p>
+<input type="range" id="tmh" min="0" max="24" step="0.25" style="width:100%">
+<div class="chips" id="tmq" style="margin-top:8px"><button data-h="6">🌅 Amanhecer</button><button data-h="12">☀️ Meio-dia</button><button data-h="18">🌇 Entardecer</button><button data-h="22">🌙 Noite</button></div>
+<div class="fl"><label>Escuridão máxima (%)<input type="number" id="tmd" min="0" max="100" step="5"></label><label>A hora anda sozinha<select id="tms"><option value="0">Parada</option><option value="1">1 h por minuto</option><option value="0.2">1 h a cada 5 min</option><option value="0.1">1 h a cada 10 min</option></select></label></div>
+<label class="ck"><input type="checkbox" id="tmk"> Mostrar o relógio para todos</label>
+<p class="hint">Escurece o mapa, os props e as montarias (tokens continuam visíveis). Use o pincel 🏠 da nuvem de guerra para marcar interiores, que não escurecem. A luz dos tokens clareia ao redor.</p></div></div>
+<div id="fm" hidden><div class="pn"><header><button class="sq" id="fmx" aria-label="Fechar">✕</button><h2 id="fmt">Laço</h2></header>
+<div id="fmlk" class="arow" style="flex-wrap:wrap"></div><div id="fmgm" class="fl" style="margin-top:8px"><label>Dono do token<select id="fmow"></select></label><label class="ck" style="margin-top:20px"><input type="checkbox" id="fmvm"> Visível na memória (estátua, parede)</label></div>
+<h3 class="fmh">Imagens adicionais</h3><p class="hint">Guarde várias imagens neste token e troque entre elas (por exemplo, transformações) sem criar outro token.</p><div class="fmg" id="fmg"></div><button class="mb" id="fmadd" style="margin-top:10px">＋ Guardar imagem da biblioteca neste token</button></div></div>
 <div id="sw" hidden><div class="pn"><header><button class="sq" id="sx" aria-label="Fechar">✕</button><h2 id="sn">Token</h2></header>
 <div class="chips" id="swt"><button data-st="s" class="on">Status</button><button data-st="f">📋 Ficha</button></div><div id="sws">
 <div class="fl"><label>Vida<input type="number" min="0" data-k="hp"></label><label>Vida máxima<input type="number" min="0" data-k="hm"></label>
 <label>Vida extra<input type="number" min="0" data-k="ex"></label><label>Classe de armadura<input type="number" min="0" data-k="ca"></label>
 <label>Magia / PE<input type="number" min="0" data-k="mg"></label><label>Magia / PE máxima<input type="number" min="0" data-k="mm"></label><label>Sanidade<input type="number" min="0" data-k="sn"></label><label>Sanidade máxima<input type="number" min="0" data-k="sm"></label>
 <label>Luz<select data-k="lt"><option value="">Nenhuma</option><option value="a">Ao redor</option><option value="f">Lanterna</option></select></label><label>Alcance da luz (blocos)<input type="number" min="0" data-k="lr"></label><label>Abertura da lanterna (°)<input type="number" min="10" max="360" data-k="la"></label></div></div><div id="swf" hidden></div></div></div>
-<div id="ft" hidden><button data-t="c" class="on" title="Cobrir com nuvem">☁️</button><button data-t="r" title="Revelar (apagar nuvem)">🧽</button><button data-t="d" title="Pintar porta na borda da nuvem">🚪</button><button data-t="x" title="Apagar porta">❌</button><button data-t="o" title="Abrir ou fechar porta">🔑</button><select id="fbr"><option value="0">1×1</option><option value="1" selected>3×3</option><option value="2">5×5</option></select><button id="fall" title="Cobrir tudo">⬛</button><button id="fnone" title="Limpar tudo">⬜</button><button id="fxx">✕</button></div>
+<div id="ft" hidden><button data-t="c" class="on" title="Cobrir com nuvem">☁️</button><button data-t="r" title="Revelar (apagar nuvem)">🧽</button><button data-t="d" title="Pintar porta na borda da nuvem">🚪</button><button data-t="x" title="Apagar porta">❌</button><button data-t="o" title="Abrir ou fechar porta">🔑</button><button data-t="w" title="Pintar parede (bloqueia luz e tokens)">🧱</button><button data-t="y" title="Apagar parede">🪓</button><button data-t="i" title="Marcar interior (não escurece com a noite)">🏠</button><button data-t="n" title="Tirar interior">🏚</button><button id="fvz" title="Visão: compartilhada ou individual">👁 Visão: compartilhada</button><button id="fmem" title="Apagar a memória do que já foi explorado">🧠</button><select id="fbr"><option value="0">1×1</option><option value="1" selected>3×3</option><option value="2">5×5</option></select><button id="fall" title="Cobrir tudo">⬛</button><button id="fnone" title="Limpar tudo">⬜</button><button id="fxx">✕</button></div>
 <div id="clb" hidden><span style="font-size:13px;max-width:60vw">📍 Toque numa imagem (de qualquer camada) ou num ponto do mapa. Pode mover e dar zoom antes.</span><button id="clx" aria-label="Cancelar">✕</button></div>
 <div id="mt" hidden><span>1 bloco =</span><input type="number" id="mv" min="0.01" step="0.1" value="1"><select id="mu"><option value="m">m</option><option value="ft">ft</option><option value="km">km</option><option value="mi">mi</option><option value="casas">casas</option></select><button id="mf" title="Régua segura o token">🧍</button><button id="ms" title="Mostrar a medição aos outros">👁</button><button id="mx">✕</button></div>
 <div id="dt" hidden><input type="color" id="dcol" value="#e0b020"><select id="dw"><option value="3">Fino</option><option value="6" selected>Médio</option><option value="12">Grosso</option></select><button id="dpen" class="on">✏️</button><button id="der">🧽</button><button id="dcl" class="ho">🗑</button><button id="dx">✕</button></div>
@@ -155,7 +179,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <label class="ck"><input type="checkbox" id="cammic"> Incluir microfone (câmera) ou áudio do PC (tela)</label>
   <div class="arow"><span>Colocar na camada:</span><select id="camly"></select></div>
   <div id="clist"></div>
-  <p class="hint" style="margin:0;font-size:12px">A transmissão entra no mapa como um item (mova, aumente, gire ou apague como qualquer outro). Apagar o item encerra a transmissão. Só funciona abrindo por localhost ou https.</p>
+  <p class="hint" style="margin:0;font-size:12px">A transmissão entra no mapa como um item (mova, aumente, gire ou apague como qualquer outro). Câmeras de jogadores ficam aqui, fora do mapa, até você tocar em Puxar para o mapa; apagar o item devolve a câmera ao painel (⏹ encerra). Só funciona abrindo por localhost ou https.</p>
 </div>
 <div id="tp" class="fp" hidden>
   <header><h3>🌐 Aba do Chrome</h3><button class="sq" data-x="tp" aria-label="Fechar">✕</button></header>
@@ -210,7 +234,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div id="pop" hidden><div class="pn">
   <header><button class="sq" id="px" aria-label="Fechar">✕</button><button class="sq" id="pb" hidden aria-label="Voltar">‹</button><h2 id="pt">Menu</h2></header>
-  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><button class="mb" data-v="scn" id="mscn" style="margin-top:8px">🎬 Cenas</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
+  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="tm" id="mtm" style="margin-top:8px">🌙 Horário do dia</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><button class="mb" data-v="scn" id="mscn" style="margin-top:8px">🎬 Cenas</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
   <section id="v-perm" hidden>
     <label class="ck"><input type="checkbox" data-p="mv"> Jogadores movem tokens e montarias</label>
     <label class="ck"><input type="checkbox" data-p="dr"> Jogadores desenham no mapa</label>
@@ -390,6 +414,7 @@ async function pessoa(nome,email){ // acha (ou cria) a pasta da pessoa e atualiz
 async function onWho(m){ // o servidor avisa o mestre quem entrou (o e-mail só chega ao mestre)
   if(typeof m.id!=='string')return;
   const f=await pessoa(m.n,m.email);whoMap.set(m.id,{f,email:String(m.email||'').slice(0,80)});rostUI();
+  send({t:'tell',to:m.id,d:{k:f}}); // o jogador passa a saber qual é a chave dele (dono dos tokens e da memória)
 }
 const whoOf=async id=>{let w=whoMap.get(id);if(!w){w={f:await pessoa((rosterL.find(x=>x.id===id)||{}).n||'Jogador',''),email:''};whoMap.set(id,w)}return w.f};
 if(host&&FS){
@@ -455,6 +480,7 @@ function render(){
   if(BG)return;
   const ids=new Set(S.items.map(i=>i.id));
   for(const[id,e]of els)if(!ids.has(id)){e.remove();els.delete(id)}
+  const gsel=(S.items.find(x=>x.id===sel)||{}).g;
   for(const i of S.items){
     let e=els.get(i.id);const tg=i.yt?'IFRAME':(kinds.get(i.a)||i.m).startsWith('video')?'VIDEO':'IMG';
     if(!e){e=document.createElement('div');e.className='it';e.dataset.id=i.id;e.append(mkM(tg));els.set(i.id,e)}
@@ -464,7 +490,7 @@ function render(){
     if(i.lv)lvShow(e,m,i);else if(u){if(m.dataset.u!==u){m.src=u;m.dataset.u=u;e.classList.remove('ld');m.play&&m.play().catch(()=>{})}}else{e.classList.add('ld');m.removeAttribute('src');delete m.dataset.u;let g=e.querySelector('.pg');if(!g){g=document.createElement('div');g.className='pg';g.innerHTML='<span class="t"></span><div class="pb"><i></i></div>';e.append(g)}pgSet(g,i.a);want(i.a)}
     Object.assign(e.style,{left:i.x-i.w/2+'px',top:i.y-i.h/2+'px',width:i.w+'px',height:i.h+'px'});
     m.style.transform=`rotate(${i.r||0}deg)${i.fl?' scaleX(-1)':''}`;
-    e.classList.toggle('sel',i.id===sel);e.classList.toggle('lk',!!i.k);e.classList.toggle('hd',!!i.hd);
+    e.classList.toggle('sel',i.id===sel);e.classList.toggle('gm',!!(i.g&&gsel&&i.g===gsel&&i.id!==sel));e.classList.toggle('lk',!!i.k);e.classList.toggle('hd',!!i.hd);
     let H=e.querySelector('.hud');
     if(i.l==='token'){
       if(!H){H=document.createElement('div');H.className='hud';e.append(H)}
@@ -474,12 +500,13 @@ function render(){
     }else if(H)H.remove();
   }
   const it=S.items.find(i=>i.id===sel),show=it&&(mine(it)||(it.lv&&!host));$('#bar').hidden=!show;
-  if(show){$('#bn').textContent=it.n;$('#bl').value=it.l;$('#bk').textContent=it.k?'🔓':'🔒';$('#bk').hidden=(!gm()&&it.l==='mapa')||!mine(it);{const lp=!host&&!!it.lv,sc=lvPr.get(it.lv)||0,b=$('#bpr');b.hidden=!lp;b.classList.toggle('on',!!sc);b.textContent=sc?'🎧 '+sc+'s':'🎧';const q=$('#bq');q.hidden=!lp;const kb=lvQ.get(it.lv)||128;q.textContent='🎚 '+kb+'k';q.title=kb>128?'Qualidade do áudio: acima de 128k o som extra vem de outro jogador (alivia o mestre). Toque para trocar.':'Qualidade do áudio (kbps): toque para trocar'}const iv=!!it.yt||(kinds.get(it.a)||it.m).startsWith('video');$('#bau').hidden=!(gm()&&iv);$('#bau').textContent=it.au?'🔊':'🔇'}
+  if(show){$('#bn').textContent=it.n+(it.g?' 🔗':'');$('#bl').value=it.l;$('#bk').textContent=it.k?'🔓':'🔒';$('#bk').hidden=(!gm()&&it.l==='mapa')||!mine(it);{const lp=!host&&!!it.lv,sc=lvPr.get(it.lv)||0,b=$('#bpr');b.hidden=!lp;b.classList.toggle('on',!!sc);b.textContent=sc?'🎧 '+sc+'s':'🎧';const q=$('#bq');q.hidden=!lp;const kb=lvQ.get(it.lv)||128;q.textContent='🎚 '+kb+'k';q.title=kb>128?'Qualidade do áudio: acima de 128k o som extra vem de outro jogador (alivia o mestre). Toque para trocar.':'Qualidade do áudio (kbps): toque para trocar'}const iv=!!it.yt||(kinds.get(it.a)||it.m).startsWith('video');$('#bau').hidden=!(gm()&&iv);$('#bau').textContent=it.au?'🔊':'🔇'}
   document.querySelectorAll('.ho').forEach(e=>e.hidden=!gm());$('#bhd').hidden=!host;
-  if(host&&live.size)for(const[id,L]of live)if(!L.pend&&!Object.values(SD).some(o=>(o.items||[]).some(i=>i.lv===id)))setTimeout(()=>lvStop(id),0);
+  if(host&&live.size)for(const[id,L]of live)if(!L.pend&&!L.parked&&!Object.values(SD).some(o=>(o.items||[]).some(i=>i.lv===id))){if(L.owner){L.parked=true;setTimeout(lvUI,0)}else setTimeout(()=>lvStop(id),0)} // apagar o item devolve a câmera do jogador ao painel
   $('#cam').hidden=$('#tab').hidden=!okP('cv');if(!okP('cv')){$('#cp').hidden=true;$('#tp').hidden=true} // item apagado: encerra a transmissão
   const sg=(S.draw||[]).map(s=>s.id).join();if(sg!==dsg){dsg=sg;drawAll()}
   rostUI();if(!$('#pop').hidden&&!$('#v-perm').hidden)permUI();callPin();tpDraw();
+  if(fogReady)applyVis();
 }
 // grid infinito: o #grid só cobre a área visível (mais uma folga) e acompanha a câmera, sempre alinhado aos múltiplos de 70
 const gridUpd=()=>{const g=$('#grid').style,G=70,s=cam.s;g.left=Math.floor(-cam.x/s/G)*G-G+'px';g.top=Math.floor(-cam.y/s/G)*G-G+'px';g.width=Math.ceil(innerWidth/s/G)*G+3*G+'px';g.height=Math.ceil(innerHeight/s/G)*G+3*G+'px'};
@@ -956,7 +983,7 @@ function pbBegin(id,kind,stream,vt){ // jogador: manda a câmera/tela/aba ao mes
     sent=true;early.forEach(c=>send({t:'sig',d:{k:'pb',id,c}}));
   }).catch(()=>pbStop(id,true));
   lvUI();$('#cp').hidden=true;$('#tp').hidden=true;
-  toast('Enviando ao mestre: a transmissão entra no mapa em instantes. Para encerrar: ⏹ no painel.');
+  toast('Enviando ao mestre: ele vê a sua transmissão e a coloca no mapa quando quiser. Para encerrar: ⏹ no painel.');
 }
 function pbStop(id,notify){
   const o=pbOwn.get(id);if(!o)return;pbOwn.delete(id);
@@ -985,9 +1012,10 @@ async function pbSig(m){ // mestre: um jogador autorizado quer transmitir
       stream.addTrack(e.track);if(e.track.kind!=='video'||made)return;made=true;
       const c={x:Math.max(-1e5,Math.min(1e5,+d.x||0)),y:Math.max(-1e5,Math.min(1e5,+d.y||0))},w=kind==='cam'?320:560,vw=Math.max(1,+d.vw||16),vh=Math.max(1,+d.vh||9),ly=cmOf(from)&&LAYERS.some(x=>x[0]===d.l)?d.l:'prop';
       setTimeout(()=>{
-        if(!live.has(d.id))return;L.pend=false;
-        inSc(tsc,()=>{S.items.push({id:uid(),lv:d.id,l:ly,m:'video/live',n:(LVN[kind]+' · '+nm).slice(0,40),x:c.x,y:c.y,w,h:w*vh/vw,r:0,au:d.au?1:0});render();commit()});
-        lvUI();toast('📡 '+nm+' começou a transmitir.');
+        if(!live.has(d.id))return;L.pend=false;L.parked=true; // fica no painel, fora do mapa, até o mestre puxar
+        L.park={ly,w,vw,vh,au:d.au?1:0,n:(LVN[kind]+' · '+nm).slice(0,40),nm};
+        lvUI();{const pid=kind==='tab'?'#tp':'#cp';if($(pid).hidden)lvPanel(pid)}
+        toast('📡 '+nm+' ligou a transmissão. Veja no painel e toque em "Puxar para o mapa".');
       },300);
     };
     try{
@@ -1271,8 +1299,17 @@ function lvUI(){
   for(const[box,kinds]of[['#clist',['cam','scr']],['#tlist',['tab']]]){
     const ls=(host?[...live.values()]:[...pbOwn.values()]).filter(L=>kinds.includes(L.kind));
     $(box).innerHTML=ls.map(L=>{const a=L.stream.getAudioTracks();
-      return '<div class="ae" data-id="'+L.id+'"><div class="arow"><b>● '+LVN[L.kind]+' ao vivo</b>'+(a.length?'<button class="ab" data-a="mic" title="Silenciar/ativar o áudio da transmissão para todos">'+(a[0].enabled?'🎤':'🔇')+'</button>':'')+'<button class="ab" data-a="stop" title="Encerrar transmissão">⏹</button></div></div>'}).join('');
+      return '<div class="ae" data-id="'+L.id+'">'+(L.parked?'<video class="lvp" data-id="'+L.id+'" autoplay muted playsinline></video><div class="arow"><b>📷 '+esc((L.park||{}).nm||'Jogador')+' · fora do mapa</b><button class="ab" data-a="pull" title="Colocar no mapa">📌 Puxar para o mapa</button></div>':'')+'<div class="arow"><b>● '+LVN[L.kind]+' ao vivo</b>'+(a.length?'<button class="ab" data-a="mic" title="Silenciar/ativar o áudio da transmissão para todos">'+(a[0].enabled?'🎤':'🔇')+'</button>':'')+'<button class="ab" data-a="stop" title="Encerrar transmissão">⏹</button></div></div>'}).join('');
+    $(box).querySelectorAll('video.lvp').forEach(v=>{const L=live.get(v.dataset.id);if(L)v.srcObject=L.stream});
   }
+}
+function pullCam(id){ // mestre: coloca no mapa uma transmissão de jogador que estava guardada no painel
+  const L=live.get(id);if(!host||!L||!L.parked)return;
+  const p=L.park||{},c=toW(innerWidth/2,innerHeight/2),w=p.w||(L.kind==='cam'?320:560),ly=$(L.kind==='tab'?'#tably':'#camly').value||p.ly||'prop';
+  L.parked=false;
+  const it={id:uid(),lv:id,l:ly,m:'video/live',n:p.n||'Transmissão',x:Math.round(c.x),y:Math.round(c.y),w,h:w*(p.vh||9)/(p.vw||16),r:0,au:p.au||0};
+  S.items.push(it);sel=it.id;render();commit();lvUI();
+  toast('📌 No mapa. Para guardar de volta, apague o item (🗑): a câmera volta para o painel.');
 }
 const lvPanel=(id)=>{const p=$(id),was=p.hidden;$('#cp').hidden=true;$('#tp').hidden=true;p.hidden=!was?true:false;if(!p.hidden){const o=LAYERS.map(([k,n])=>'<option value="'+k+'"'+(k==='prop'?' selected':'')+'>'+n+'</option>').join('');for(const sl of['#camly','#tably'])if(!$(sl).options.length)$(sl).innerHTML=o;lvUI();if(id==='#cp')camDevs()}};
 $('#cam').onclick=()=>lvPanel('#cp');$('#tab').onclick=()=>lvPanel('#tp');
@@ -1281,6 +1318,7 @@ document.querySelectorAll('.fp [data-x]').forEach(b=>b.onclick=()=>$('#'+b.datas
 $('#camgo').onclick=()=>lvStart('cam');$('#scrgo').onclick=()=>lvStart('scr');$('#tabgo').onclick=()=>lvStart('tab');
 for(const b of['#clist','#tlist'])$(b).onclick=e=>{
   const t=e.target.closest('[data-a]');if(!t)return;const id=t.closest('.ae').dataset.id,L=host?live.get(id):pbOwn.get(id);if(!L)return;
+  if(t.dataset.a==='pull')return pullCam(id);
   if(t.dataset.a==='stop'){if(host)lvStop(id);else pbStop(id,true)}
   else if(t.dataset.a==='mic'){L.stream.getAudioTracks().forEach(a=>a.enabled=!a.enabled);lvUI()}
 };
@@ -1309,6 +1347,14 @@ function connect(){
     if(m.t==='err')setSt(m.msg);
     if(m.t==='who'&&host)return void onWho(m);
     if(m.t==='hosted'){setSt('Sala '+ROOM);if(m.ph&&JSON.stringify(m.ph)!==JSON.stringify(PH)){PH=m.ph;if(FS)fsStore.wj('sala.json',{room:ROOM,key:KEY,name:NAME,ph:PH}).catch(()=>{});else try{localStorage.vttPh=JSON.stringify(PH)}catch{}}scnPush()}
+    if(m.t==='tell'&&!host){const d=m.d||{};
+      if(typeof d.k==='string')MYK=d.k.slice(0,30);
+      if(d.mem&&typeof d.mem.d==='string'){const g=fogDec(d.mem.d);for(let c=0;c<g.length;c++)if(g[c])memG[c]=1}
+      if(d.memClear)memG=new Uint8Array(N*N);
+      fSig='';fogTick(true)}
+    if(host&&m.from&&m.t==='mem'&&typeof m.d==='string'&&m.d.length<200000)whoOf(m.from).then(f=>memWrite(f,m.sc,m.d));
+    if(host&&m.from&&m.t==='memq')whoOf(m.from).then(async f=>send({t:'tell',to:m.from,d:{mem:{sc:m.sc||'_',d:await memRead(f,m.sc)}}}));
+    if(host&&m.t==='tm'&&cmOf(m.from)&&m.tm&&typeof m.tm==='object'){const t=m.tm;inSc(m.sc,()=>{S.tm={h:Math.min(24,Math.max(0,+t.h||0)),dk:Math.min(1,Math.max(0,+t.dk||0)),sp:[0,1,.2,.1].includes(+t.sp)?+t.sp:0,clk:t.clk?1:0,t0:Date.now()};commit();fogTick(true)})}
     if(m.t==='roster'){rosterL=m.list;if(host)for(const L of[...live.values()])if(L.owner&&!rosterL.some(x=>x.id===L.owner))lvStop(L.id);rostUI();permUI();if(host&&!$('#pop').hidden&&!$('#v-scn').hidden)scnUI();if(host){if(rosterL.some(x=>x.id))for(const k of[...hlp.keys()])if(!rosterL.some(x=>x.id===k))hlp.delete(k);hjUI()}if(host&&aList().length)commit()} // commit renova o relógio dos jogadores novos
     if(m.t==='upd'&&host){const i=S.items.find(i=>i.id===m.id),g=cmOf(m.from);
       if(i&&(g||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))){applyP(i,m.p||{},g);if(g&&m.p&&m.p.l&&store.move)store.move(i.a,i.l).catch(()=>{});S.items=S.items.filter(x=>!x.del);render();commit()}}
@@ -1340,9 +1386,9 @@ function connect(){
       else if(k==='fp'){if(!host&&m.d.go)fpGo(m.d)}
       else if(k==='rl'){if(host){if(m.from&&m.d.to)send({t:'sig',to:m.d.to,d:{k:'rl',f:m.from,p:m.d.p}})}else if(m.d.f){const p=m.d.p||{};if(p.k==='lv')lvSig({d:p,from:m.d.f});else if(p.k==='fp')fpSig(m.d.f,p)}}
       else if(host)onSig(m);else if(pc)(m.d.s?pc.setRemoteDescription(m.d.s):pc.addIceCandidate(m.d.c)).catch(()=>{})}
-    if(m.t==='joined'){myId=m.id;mySc=m.sc===undefined?null:m.sc;startP2P();if(m.state)S=m.state;callCheck();if(myHelp.on)hcSend();hcCheck();setSt(m.hostOn?'Conectado à sala '+ROOM:'Anfitrião offline');render();audSync()}
+    if(m.t==='joined'){myId=m.id;memG=new Uint8Array(N*N);memD='';send({t:'memq'});mySc=m.sc===undefined?null:m.sc;startP2P();if(m.state)S=m.state;callCheck();if(myHelp.on)hcSend();hcCheck();setSt(m.hostOn?'Conectado à sala '+ROOM:'Anfitrião offline');render();audSync()}
     if(m.t==='host-status'&&!host){if(m.on)startP2P();setSt(m.on?'Conectado à sala '+ROOM:'Anfitrião offline');asked.clear();aReq.clear();fly.clear();queue=[];render()}
-    if(m.t==='state'&&!host){if(m.sc!==undefined)mySc=m.sc;S=m.state||{items:[]};if(m.go)enterScene();callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
+    if(m.t==='state'&&!host){if(m.sc!==undefined)mySc=m.sc;S=m.state||{items:[]};if(m.go){enterScene();memG=new Uint8Array(N*N);memD='';fSig='';send({t:'memq'})}callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
     if(m.t==='mv'){const i=S.items.find(i=>i.id===m.id);
       if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))))){i.x=m.x;i.y=m.y;if(m.end&&isTok(i)){if(m.fr)i.fr=1;else delete i.fr}render();
         if(host){if(m.end)commit();else send({t:'mv',id:m.id,x:m.x,y:m.y,from:m.from})}}}
@@ -1360,6 +1406,7 @@ vp.addEventListener('pointerdown',e=>{
   flyT++;
   if(pk){drag={pan:true,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false};pkT={x:e.clientX,y:e.clientY};return}
   const hit0=hitItem(e.clientX,e.clientY,e.target);
+  if(lcA){const a=lcA;lcA=null;drag=null;tap=null;if(hit0&&hit0.id!==a)joinLink(a,hit0.id);else toast('Laço cancelado.');return}
   const tk=rm&&follow&&!!(hit0&&mine(hit0)&&!hit0.k);
   if(rm&&!tk){const w=toW(e.clientX,e.clientY);drag=null;tap=null;rs={p:[w,w]};drawRuler();return}
   if(fm){const w=toW(e.clientX,e.clientY);drag=null;tap=null;fPaint=true;fLast=w;fogApply(w);return}
@@ -1368,7 +1415,7 @@ vp.addEventListener('pointerdown',e=>{
   if(it&&mine(it)){
     tap={id:it.id,hud:!!e.target.closest('.hud')};
     if(it.k){sel=null;drag={pan:true,x:x0,y:y0,x0,y0,moved:false}}
-    else{sel=it.id;const w=toW(x0,y0);drag={it,dx:it.x-w.x,dy:it.y-w.y,x0,y0,moved:false,sx:it.x,sy:it.y};if(rm&&follow)rs={p:[{x:it.x,y:it.y},{x:it.x,y:it.y}]}}
+    else{sel=it.id;const w=toW(x0,y0);drag={it,dx:it.x-w.x,dy:it.y-w.y,x0,y0,moved:false,sx:it.x,sy:it.y,mates:it.g?S.items.filter(m=>m!==it&&m.g===it.g&&mine(m)&&!m.k).map(m=>({m,x:m.x,y:m.y})):[]};if(rm&&follow)rs={p:[{x:it.x,y:it.y},{x:it.x,y:it.y}]}}
   }else{
     sel=null;drag={pan:true,x:x0,y:y0,x0,y0,moved:false};
     // transmissão ao vivo: qualquer jogador seleciona (em qualquer camada, mesmo por baixo de outros itens) para ajustar o áudio
@@ -1389,9 +1436,9 @@ vp.addEventListener('pointermove',e=>{
     try{vp.setPointerCapture(e.pointerId)}catch{}
   }
   if(drag.pan){cam.x+=e.clientX-drag.x;cam.y+=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;applyCam()}
-  else if(drag.moved){const w=toW(e.clientX,e.clientY),i=drag.it;const nx=w.x+drag.dx,ny=w.y+drag.dy;if(!crossBlocked(i.x,i.y,nx,ny)){i.x=nx;i.y=ny}render();
+  else if(drag.moved){const w=toW(e.clientX,e.clientY),i=drag.it;const nx=w.x+drag.dx,ny=w.y+drag.dy;if(!crossBlocked(i.x,i.y,nx,ny)){i.x=nx;i.y=ny}for(const q of drag.mates||[]){q.m.x=q.x+(i.x-drag.sx);q.m.y=q.y+(i.y-drag.sy)}render();
     if(rm&&follow&&rs){const n=rs.p.length;rs.p[n-1]={x:i.x,y:i.y};const q=rs.p[n-2];if(Math.hypot(i.x-q.x,i.y-q.y)>35&&n<60)rs.p.push({x:i.x,y:i.y});drawRuler();shareR()}
-    if(Date.now()-lastMv>60){lastMv=Date.now();send({t:'mv',id:i.id,x:i.x,y:i.y})}}
+    if(Date.now()-lastMv>60){lastMv=Date.now();send({t:'mv',id:i.id,x:i.x,y:i.y});for(const q of drag.mates||[])send({t:'mv',id:q.m.id,x:q.m.x,y:q.m.y})}}
 });
 const up=e=>{
   ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;endStroke();endFog();
@@ -1400,7 +1447,7 @@ const up=e=>{
   if(drag&&!drag.pan&&drag.moved){const i=drag.it;
     if(isTok(i)){if(e.shiftKey)i.fr=1;else{delete i.fr;const sx=cc(i.x),sy=cc(i.y);if(!crossBlocked(i.x,i.y,sx,sy)){i.x=sx;i.y=sy}}}
     if(rm&&follow&&rs){rs.p[rs.p.length-1]={x:i.x,y:i.y};drawRuler()}
-    const td=tpTry(i,drag.sx,drag.sy);if(td){tpGo(i,td);delete i.fr}send({t:'mv',id:i.id,x:i.x,y:i.y,end:true,tp:td?1:undefined,fr:i.fr?1:undefined});if(host)commit()}
+    const td=tpTry(i,drag.sx,drag.sy);if(td){tpGo(i,td);delete i.fr}for(const q of drag.mates||[]){q.m.x=q.x+(i.x-drag.sx);q.m.y=q.y+(i.y-drag.sy);send({t:'mv',id:q.m.id,x:q.m.x,y:q.m.y,end:true})}send({t:'mv',id:i.id,x:i.x,y:i.y,end:true,tp:td?1:undefined,fr:i.fr?1:undefined});if(host)commit()}
   if(rm&&follow&&rs&&drag&&!drag.pan&&!drag.moved){rs=null;drawRuler()}
   if(rm&&rs)shareR(true);
   drag=null;tap=null;render();save();
@@ -1414,6 +1461,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     $('#pop').hidden = true;
     $('#sw').hidden = true;
+    $('#fm').hidden = true;lcA = null;
     sel = null;
     render();
     return;
@@ -1489,11 +1537,53 @@ function hitItem(cx,cy,tg,skipMap){ // item de cima sob o ponteiro, ignorando as
   return null;
 }
 // ---- fim contorno ----
+// ---------- laço (juntar imagens) e imagens adicionais (várias imagens guardadas no mesmo token) ----------
+let lcA=null,fmPick=null;
+function joinLink(aId,bId){
+  const A=S.items.find(i=>i.id===aId),B=S.items.find(i=>i.id===bId);if(!A||!B||A===B)return;
+  if(!mine(A)||!mine(B))return toast('Só dá para juntar imagens que você pode mover.');
+  const g=A.g||B.g||uid().slice(0,8),ids=new Set([A.id,B.id]);
+  for(const i of S.items)if(i.g&&(i.g===A.g||i.g===B.g))ids.add(i.id);
+  ids.forEach(id=>patch(id,{g}));toast('🔗 Laço feito: ao mover uma imagem, as outras vão juntas.');
+}
+function leaveLink(id){
+  const i=S.items.find(x=>x.id===id);if(!i||!i.g)return;const g=i.g;
+  patch(id,{g:''});const rest=S.items.filter(x=>x.g===g&&x.id!==id);if(rest.length===1)patch(rest[0].id,{g:''});
+}
+function openFm(id){if(!S.items.some(x=>x.id===id))return;$('#fm').dataset.id=id;$('#fm').hidden=false;$('#fm')._h='';fmUI()}
+function fmUI(){
+  const box=$('#fm');if(box.hidden)return;const i=S.items.find(x=>x.id===box.dataset.id);if(!i){box.hidden=true;return}
+  const n=S.items.filter(x=>x.g&&x.g===i.g).length,al=i.al||[{a:i.a,m:i.m,n:i.n}],cur=i.fi|0;
+  const lk=i.g?'<p class="hint">🔗 Junta com mais '+(n-1)+' imagem(ns): mover uma move todas.</p><button class="ab" data-f="join">＋ Juntar com outra</button><button class="ab" data-f="leave">✂ Desfazer laço</button>':'<button class="ab" data-f="join">🔗 Juntar com outra imagem</button>';
+  const gr=al.map((f,k)=>{const u=urls.get(f.a);if(!u)want(f.a);
+    return '<div class="fmt'+(k===cur?' on':'')+'" data-k="'+k+'">'+(u?(/^video\//.test(f.m)?'<video src="'+u+'" muted preload="metadata"></video>':'<img src="'+u+'" alt="">'):'<div class="pg2">…</div>')+'<span>'+esc(f.n||'imagem '+(k+1))+'</span>'+(gm()&&k!==cur&&al.length>1?'<button class="x" data-del="'+k+'">✕</button>':'')+'</div>'}).join('');
+  const own=ownerNames(i.ow),h=i.n+'|'+lk+'|'+gr+'|'+gm()+'|'+own.join(',')+'|'+(i.ow||'')+(i.vm||'');if(box._h===h)return;box._h=h;
+  $('#fmt').textContent=i.n;$('#fmlk').innerHTML=lk;$('#fmg').innerHTML=gr;$('#fmadd').hidden=!gm();
+  $('#fmgm').hidden=!gm();$('#fmow').innerHTML='<option value="">— ninguém —</option>'+own.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('');$('#fmow').value=i.ow||'';$('#fmvm').checked=!!i.vm;
+}
+$('#fm').onchange=e=>{const id=$('#fm').dataset.id;if(e.target.id==='fmow')patch(id,{ow:e.target.value});if(e.target.id==='fmvm')patch(id,{vm:e.target.checked?1:0})};
+$('#fm').onclick=e=>{
+  const box=$('#fm'),id=box.dataset.id;
+  if(e.target===box||e.target.id==='fmx'){box.hidden=true;return}
+  const f=e.target.dataset.f;
+  if(f==='join'){lcA=id;box.hidden=true;toast('🔗 Toque na outra imagem que vai ficar junto.');return}
+  if(f==='leave'){leaveLink(id);box._h='';fmUI();return}
+  if(e.target.id==='fmadd'){fmPick=id;box.hidden=true;pop(true);view('img');toast('Toque, na biblioteca, na imagem que será guardada neste token.');return}
+  if(e.target.dataset.del!==undefined){patch(id,{alDel:+e.target.dataset.del});box._h='';fmUI();return}
+  const t=e.target.closest('.fmt');if(t){patch(id,{fi:+t.dataset.k});box._h='';fmUI()}
+};
+setInterval(fmUI,700);
 const NUM=['hp','hm','ex','mg','mm','ca','lr','la','sn','sm'];
 function applyP(i,p,h){for(const k in p){
   if(NUM.includes(k))i[k]=Math.max(0,Math.min(9999,Math.floor(+p[k]||0)));
   else if(k==='k'&&(h||i.l!=='mapa'))i.k=p.k?1:0;
   else if(k==='fl')i.fl=p.fl?1:0;
+  else if(h&&k==='ow')i.ow=String(p.ow||'').slice(0,30);
+  else if(h&&k==='vm')i.vm=p.vm?1:0;
+  else if(k==='g')i.g=typeof p.g==='string'?p.g.replace(/[^a-z0-9]/gi,'').slice(0,12):'';
+  else if(k==='fi'){const f=(i.al||[])[+p.fi|0];if(f&&typeof f.a==='string'){i.a=f.a;i.m=f.m;i.fi=+p.fi|0}}
+  else if(h&&k==='alAdd'){const f=p.alAdd;if(f&&typeof f.a==='string'&&/^[a-z0-9]{1,40}$/i.test(f.a)){i.al=i.al||[{a:i.a,m:i.m,n:i.n}];if(!i.al.some(x=>x.a===f.a)&&i.al.length<12)i.al.push({a:f.a,m:String(f.m||'image/png').slice(0,40),n:String(f.n||'').slice(0,40)})}}
+  else if(h&&k==='alDel'){const n=p.alDel|0;if(i.al&&i.al[n]&&n!==(i.fi|0)){i.al.splice(n,1);i.fi=Math.max(0,i.al.findIndex(x=>x.a===i.a));if(i.al.length<2){i.al=null;i.fi=0}}}
   else if(k==='lt')i.lt=['a','f'].includes(p.lt)?p.lt:'';
   else if(k==='nm'){if(p.nm)i.n=String(p.nm).slice(0,40)}
   else if(k==='fd'){const d=p.fd;i.fd=d&&typeof d==='object'?{n:String(d.n||'').slice(0,60),c:String(d.c||'').slice(0,40),o:String(d.o||'').slice(0,120),l:String(d.l||'').slice(0,2000)}:null}
@@ -1515,6 +1605,7 @@ $('#bar').onclick=e=>{
   const i=S.items.find(i=>i.id===sel),a=e.target.dataset.a;if(!i||!a)return;
   if(a==='pr')return lvPrio(i);
   if(a==='q')return lvQual(i);
+  if(a==='fm'&&mine(i))return openFm(i.id);
   if(a==='fl'&&mine(i))return patch(i.id,{fl:i.fl?0:1});
   if(a==='k'&&mine(i))return patch(i.id,{k:i.k?0:1});
   if(a==='hd'&&host){patch(i.id,{hd:i.hd?0:1});return toast(i.hd?'Token escondido dos jogadores.':'Token visível para todos.')}
@@ -1535,14 +1626,14 @@ $('#sw').oninput=e=>{const k=e.target.dataset.k;if(k)patch($('#sw').dataset.id,{
 
 // ---------- menu e biblioteca de imagens ----------
 const view=v=>{['home','img','perm','tpl','scn'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#pb').hidden=v==='home';$('#pt').textContent={img:'Imagens',perm:'Permissões',tpl:'Teleportes',scn:'Cenas',home:'Menu'}[v];
-  $('#mp').hidden=!host;$('#mscn').hidden=!host;$('#mcrow').hidden=!host;$('#mch').hidden=!host;if(host)callUI();$('#md').hidden=!canDraw();$('#mfog').hidden=!gm();$('#mtprow').hidden=!host;
+  $('#mp').hidden=!host;$('#mscn').hidden=!host;$('#mcrow').hidden=!host;$('#mch').hidden=!host;if(host)callUI();$('#md').hidden=!canDraw();$('#mfog').hidden=!gm();$('#mtm').hidden=!gm();$('#mtprow').hidden=!host;
   if(v==='img'){const ok=gm()||P().up===1;$('#lib').hidden=!host;$('.up').hidden=!ok;
     if(host)lib();else $('#fsn').textContent=ok?'Os arquivos enviados vão para a pasta do mestre e entram no mapa.':'O mestre ainda não liberou o envio de imagens.'}
   if(v==='perm')permUI();if(v==='tpl')tpUI();if(v==='scn'&&host){scnUI();scMaps()}};
 const pop=o=>{$('#pop').hidden=!o;if(o)view('home')};
 $('#menu').onclick=()=>pop(true);$('#px').onclick=()=>pop(false);$('#pb').onclick=()=>view('home');
 $('#pop').onclick=e=>{if(e.target.id==='pop')pop(false)};
-$('#v-home').onclick=e=>{const v=e.target.dataset.v;if(v==='draw'){pop(false);startDraw()}else if(v==='fog'){pop(false);startFog()}else if(v==='ruler'){pop(false);startRuler()}else if(v)view(v)};
+$('#v-home').onclick=e=>{const v=e.target.dataset.v;if(v==='draw'){pop(false);startDraw()}else if(v==='tm'){pop(false);openTm()}else if(v==='fog'){pop(false);startFog()}else if(v==='ruler'){pop(false);startRuler()}else if(v)view(v)};
 const chipRow=(el,items,get,set)=>{el.innerHTML='';for(const[k,n]of items){const b=document.createElement('button');b.textContent=n;b.classList.toggle('on',k===get());b.onclick=()=>{set(k);[...el.children].forEach(c=>c.classList.toggle('on',c===b));if(host)lib()};el.append(b)}};
 chipRow($('#chips'),[['','Todas'],...LAYERS],()=>layerSel,k=>layerSel=k);
 chipRow($('#tchips'),[['','Tudo'],['imagens','Imagens'],['gifs','GIFs'],['videos','Vídeos']],()=>typeSel,k=>typeSel=k);
@@ -1566,6 +1657,7 @@ async function lib(){
     const n=document.createElement('span');n.textContent=r.o&&owners.length>1?r.name+' · '+r.o:r.name;d.append(m,x,n);
     d.onclick=async ev=>{
       if(ev.target===x){if(confirm('Apagar "'+r.name+'" da biblioteca?')){await store.del(r.id);lib()}return}
+      if(fmPick){const id=fmPick;fmPick=null;patch(id,{alAdd:{a:r.id,m:r.mime,n:r.name}});pop(false);openFm(id);return}
       await add(r);pop(false);
     };
     g.append(d);
@@ -1686,42 +1778,47 @@ async function upChunk(ab,from){
   if(!/^(image|video)\//.test(h.mime))return;
   const f=new File(t.p,String(h.name).slice(0,80),{type:h.mime}),l=LAYERS.some(x=>x[0]===h.l)&&(g||h.l==='token'||h.l==='montaria')?h.l:'token',id=await store.put(f,l,null,await whoOf(from));
   const u=URL.createObjectURL(f),d=await dims(u,h.mime),c=Number.isFinite(+h.x)&&Number.isFinite(+h.y)?{x:Math.max(-1e5,Math.min(1e5,+h.x)),y:Math.max(-1e5,Math.min(1e5,+h.y))}:toW(innerWidth/2,innerHeight/2),w=l==='mapa'?Math.min(d.w,SIZE.mapa):SIZE[l];
-  urls.set(id,u);const tsc=(rosterL.find(x=>x.id===from)||{}).sc||h.sc;
-  inSc(tsc,()=>{S.items.push({id:uid(),a:id,l,m:h.mime,n:f.name.replace(/\.[^.]+$/,''),x:c.x,y:c.y,w,h:w*d.h/d.w,r:0});render();commit()});toast('Novo arquivo de um jogador: '+f.name);
+  urls.set(id,u);const owk=await whoOf(from);const tsc=(rosterL.find(x=>x.id===from)||{}).sc||h.sc;
+  inSc(tsc,()=>{S.items.push({id:uid(),a:id,l,m:h.mime,n:f.name.replace(/\.[^.]+$/,''),x:c.x,y:c.y,w,h:w*d.h/d.w,r:0,ow:owk});render();commit()});toast('Novo arquivo de um jogador: '+f.name);
 }
 // ---------- nuvem de guerra, portas e luz (grade de 160x160 blocos; bits: 1=nuvem, 2=porta, 4=porta aberta) ----------
-const N=160;let fogG=new Uint8Array(N*N),fogL=new Uint8Array(N*N);
+const N=160;let fogG=new Uint8Array(N*N),fogL=new Uint8Array(N*N),memG=new Uint8Array(N*N),nightV=new Uint8Array(N*N),MYK='',memD='',memT=null;var fogReady=false; // bits da grade: 1 nuvem, 2 porta, 4 porta aberta, 8 parede, 16 interior
 const cellOf=(x,y)=>{const cx=Math.floor(x/70)+80,cy=Math.floor(y/70)+80;return cx<0||cy<0||cx>=N||cy>=N?-1:cy*N+cx};
 const closedDoor=v=>(v&2)&&!(v&4);
 const fogEnc=g=>{const o=[];let p=g[0],n=0;for(let i=0;i<g.length;i++){if(g[i]===p)n++;else{o.push(p+'*'+n);p=g[i];n=1}}o.push(p+'*'+n);return o.join(',')};
-const fogDec=d=>{const g=new Uint8Array(N*N);let i=0;for(const t of d.split(',')){const[a,b]=t.split('*'),n=b|0;if(!(n>0))continue;g.fill((+a)&7,i,Math.min(i+n,N*N));i+=n;if(i>=N*N)break}return g};
+const fogDec=d=>{const g=new Uint8Array(N*N);let i=0;for(const t of d.split(',')){const[a,b]=t.split('*'),n=b|0;if(!(n>0))continue;g.fill((+a)&31,i,Math.min(i+n,N*N));i+=n;if(i>=N*N)break}return g};
 function crossBlocked(x1,y1,x2,y2){ // porta fechada no caminho?
   const s=cellOf(x1,y1),n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/20));
-  for(let k=1;k<=n;k++){const c=cellOf(x1+(x2-x1)*k/n,y1+(y2-y1)*k/n);if(c>=0&&c!==s&&closedDoor(fogG[c]))return true}
+  for(let k=1;k<=n;k++){const c=cellOf(x1+(x2-x1)*k/n,y1+(y2-y1)*k/n);if(c>=0&&c!==s&&(closedDoor(fogG[c])||(fogG[c]&8)))return true}
   return false;
 }
-function lightCalc(){ // luz: a nuvem bloqueia; só atravessa porta aberta, e então ilumina a nuvem
-  const L=new Uint8Array(N*N),g=fogG,q=lite&&!host?{rays:36,step:1}:{rays:120,step:.5};
+const lightOk=i=>gm()||S.vz!=='i'||(!!i.ow&&i.ow===MYK); // visão individual: cada jogador revela pela luz dos próprios tokens
+function lightCalc(){ // luz: a nuvem bloqueia; só atravessa porta aberta; parede e porta fechada param a luz
+  const L=new Uint8Array(N*N),V=new Uint8Array(N*N),g=fogG,q=lite&&!host?{rays:36,step:1}:{rays:120,step:.5};
   for(const i of S.items){
     if(i.l!=='token'||!i.lt)continue;
-    const R=Math.min(+i.lr||6,20),cone=i.lt==='f',half=cone?Math.min(Math.max(+i.la||60,10),360)/2*Math.PI/180:Math.PI,a0=((i.r||0)-90)*Math.PI/180,n=cone?Math.max(8,Math.round(q.rays*half/Math.PI)):q.rays,c0=cellOf(i.x,i.y);
+    const ok=lightOk(i),R=Math.min(+i.lr||6,20),cone=i.lt==='f',half=cone?Math.min(Math.max(+i.la||60,10),360)/2*Math.PI/180:Math.PI,a0=((i.r||0)-90)*Math.PI/180,n=cone?Math.max(8,Math.round(q.rays*half/Math.PI)):q.rays,c0=cellOf(i.x,i.y);
     for(let k=0;k<n;k++){
       const ang=cone?a0-half+2*half*k/(n-1):2*Math.PI*k/n,dx=Math.cos(ang),dy=Math.sin(ang);
       let through=c0>=0&&(g[c0]&1)>0; // token já dentro da nuvem ilumina ao redor
       for(let d=0;d<=R;d+=q.step){
         const c=cellOf(i.x+dx*d*70,i.y+dy*d*70);if(c<0)break;const v=g[c];
-        if(closedDoor(v))break;
-        if(v&1){if(through||(v&2)){through=true;L[c]=1}else break}
+        if((v&8)||closedDoor(v))break;
+        if(v&1){if(through||(v&2)){through=true;if(ok)L[c]=1}else break}
+        const f=(255*(1-d/R))|0;if(f>V[c])V[c]=f; // clareia a noite ao redor (todos os tokens com luz)
       }
     }
   }
-  return L;
+  return{L,V};
 }
 function fogDraw(){
   const x=$('#fogc').getContext('2d'),im=x.createImageData(N,N),D=im.data,G=gm();
   for(let i=0;i<N*N;i++){
     const v=fogG[i],o=i*4;let r=0,g=0,b=0,a=0;
-    if(v&1){if(fogL[i]){if(G){r=255;g=210;b=90;a=40}}else{r=8;g=6;b=12;a=G?150:255}}
+    if(v&1){if(fogL[i]){if(G){r=255;g=210;b=90;a=40}}else if(!G&&memG[i]){r=70;g=72;b=82;a=150} // lembrado: cinza, o mapa aparece escurecido
+      else{r=8;g=6;b=12;a=G?150:255}}                                                              // nunca visto: preto
+    if(G&&(v&16)&&!(v&1)){r=80;g=170;b=255;a=45}
+    if(G&&(v&8)){r=140;g=95;b=55;a=210}
     if(G&&(v&2)){if(v&4){r=60;g=200;b=90;a=190}else{r=210;g=70;b=40;a=220}}
     D[o]=r;D[o+1]=g;D[o+2]=b;D[o+3]=a;
   }
@@ -1729,10 +1826,17 @@ function fogDraw(){
 }
 function fogTick(force){
   const now=Date.now();if(!force&&now-fLastT<(lite&&!host?350:80))return;
-  const d=(S.fog&&S.fog.d)||'',lights=S.items.filter(i=>i.l==='token'&&i.lt).map(i=>[i.id,i.x|0,i.y|0,i.r|0,i.lt,i.lr,i.la].join(':')).join('|'),sig=d+'#'+lights+'#'+(gm()?1:0)+(lite?1:0);
+  const d=(S.fog&&S.fog.d)||'',t=S.tm,hb=t&&t.dk>0?Math.floor((curHour()||0)*12):'',
+    lights=S.items.filter(i=>i.l==='token'&&i.lt).map(i=>[i.id,i.x|0,i.y|0,i.r|0,i.lt,i.lr,i.la,i.ow].join(':')).join('|'),
+    sig=d+'#'+lights+'#'+(gm()?1:0)+(lite?1:0)+'#'+hb+'#'+(t?t.dk:'')+(S.vz||'')+MYK+'#'+((S.mem&&S.mem.d)||'').length;
+  clkUI();
   if(sig===fSig&&!force)return;fSig=sig;fLastT=now;
   if(d!==fogD){fogD=d;fogG=fogDec(d)}
-  fogL=lights?lightCalc():new Uint8Array(N*N);fogDraw();
+  if(host||S.vz!=='i'){const m2=(S.mem&&S.mem.d)||'';if(m2!==memD){memD=m2;memG=fogDec(m2)}} // memória compartilhada vem da cena
+  const r=lights?lightCalc():{L:new Uint8Array(N*N),V:new Uint8Array(N*N)};
+  fogL=r.L;nightV=r.V;
+  if(host){if(S.vz!=='i')memAdd(fogL,true)}else if(S.vz==='i')memAdd(fogL,false);
+  fogDraw();nightDraw();if(fogReady)applyVis();
 }
 const isEdge=(X,Y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const x=X+a,y=Y+b;return x>=0&&y>=0&&x<N&&y<N&&!(fogG[y*N+x]&1)});
 function doorToggle(X,Y){
@@ -1747,9 +1851,13 @@ function fogApply(w){
   for(let Y=cy-r;Y<=cy+r;Y++)for(let X=cx-r;X<=cx+r;X++){
     if(X<0||Y<0||X>=N||Y>=N)continue;const i=Y*N+X,v=fogG[i];
     if(ftool==='c')fogG[i]=v|1;
-    else if(ftool==='r')fogG[i]=0;
+    else if(ftool==='r')fogG[i]=v&24; // revelar mantém parede e interior
     else if(ftool==='d'&&(v&1)&&isEdge(X,Y))fogG[i]=v|2; // porta só no contorno da nuvem
-    else if(ftool==='x')fogG[i]=v&1;
+    else if(ftool==='x')fogG[i]=v&25;
+    else if(ftool==='w')fogG[i]=v|8;
+    else if(ftool==='y')fogG[i]=v&~8;
+    else if(ftool==='i')fogG[i]=v|16;
+    else if(ftool==='n')fogG[i]=v&~16;
   }
   fogDraw();
 }
@@ -1757,13 +1865,80 @@ function endFog(){
   if(!fPaint)return;fPaint=false;const d=fogEnc(fogG);S.fog={d};fogD=d;
   if(host)commit();else send({t:'fg',d});fogTick(true);
 }
-function startFog(){if(!gm())return;stopRuler();dm=false;cur=null;$('#dt').hidden=true;fm=true;$('#ft').hidden=false;vp.style.cursor='crosshair';sel=null;render()}
+function startFog(){if(!gm())return;stopRuler();dm=false;cur=null;$('#dt').hidden=true;fm=true;$('#ft').hidden=false;$('#fvz').textContent=S.vz==='i'?'👁 Visão: individual':'👁 Visão: compartilhada';vp.style.cursor='crosshair';sel=null;render()}
 function stopFog(){fm=false;$('#ft').hidden=true}
 $('#ft').onclick=e=>{const t=e.target.dataset.t;if(t){ftool=t;$('#ft').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}};
-$('#fall').onclick=()=>{fogG.fill(1);fPaint=true;endFog()};
-$('#fnone').onclick=()=>{if(!confirm('Apagar toda a nuvem e as portas?'))return;fogG.fill(0);fPaint=true;endFog()};
+$('#fall').onclick=()=>{for(let i=0;i<fogG.length;i++)fogG[i]|=1;fPaint=true;endFog()};
+$('#fnone').onclick=()=>{if(!confirm('Apagar toda a nuvem, portas, paredes e interiores?'))return;fogG.fill(0);fPaint=true;endFog()};
 $('#fxx').onclick=()=>{stopFog();vp.style.cursor=''};
 setInterval(()=>fogTick(),100);fogTick(true);
+// ---------- horário do dia (véu que escurece o mapa, separado da nuvem de guerra) ----------
+function dayCurve(h){ // 0 = dia claro, 1 = noite fechada
+  const k=[[0,1],[5,1],[7,0],[17,0],[19,.55],[20.5,1],[24,1]];
+  for(let i=1;i<k.length;i++)if(h<=k[i][0]){const a=k[i-1],b=k[i];return a[1]+(b[1]-a[1])*(h-a[0])/(b[0]-a[0])}
+  return 1;
+}
+function curHour(){const t=S.tm;if(!t)return null;const h=((+t.h||0)+(+t.sp||0)*(Date.now()-(t.t0||Date.now()))/60000)%24;return h<0?h+24:h}
+function hhmm(h){return String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor((h%1)*60)).padStart(2,'0')}
+function clkUI(){const el=$('#clk'),h=curHour();if(h===null||(S.tm.clk===0&&!gm())){el.hidden=true;return}el.hidden=false;const s=(dayCurve(h)>.5?'🌙 ':'☀️ ')+hhmm(h);if(el.textContent!==s)el.textContent=s}
+function nightDraw(){
+  const x=$('#nightc').getContext('2d'),t=S.tm,h=curHour();
+  if(h===null||!(t.dk>0)){x.clearRect(0,0,N,N);return}
+  const dc=dayCurve(h),a0=dc*t.dk;if(a0<.01){x.clearRect(0,0,N,N);return}
+  const m=Math.min(1,Math.max(0,(dc-.3)/.6)),col=[255+(8-255)*m,150+(14-150)*m,70+(48-70)*m],im=x.createImageData(N,N),D=im.data;
+  for(let i=0;i<N*N;i++){
+    if(fogG[i]&16)continue; // interior não escurece
+    const o=i*4,a=a0*(1-nightV[i]/255*.95);D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=Math.round(a*255);
+  }
+  x.putImageData(im,0,0);
+}
+function openTm(){const t=S.tm||{h:12,dk:.8,sp:0,clk:1},h=curHour();$('#tmh').value=h===null?t.h:h;$('#tmd').value=Math.round((t.dk||0)*100);$('#tms').value=String(t.sp||0);$('#tmk').checked=t.clk!==0;$('#tmc').textContent=hhmm(+$('#tmh').value);$('#tm').hidden=false}
+function tmSet(){
+  const tm={h:+$('#tmh').value,dk:Math.min(1,Math.max(0,(+$('#tmd').value||0)/100)),sp:+$('#tms').value||0,clk:$('#tmk').checked?1:0,t0:Date.now()};
+  if(host){S.tm=tm;commit();fogTick(true)}else send({t:'tm',tm});
+}
+$('#tm').oninput=e=>{if(e.target.id==='tmh')$('#tmc').textContent=hhmm(+e.target.value);if(['tmh','tmd'].includes(e.target.id))tmSet()};
+$('#tm').onchange=e=>{if(['tms','tmk'].includes(e.target.id))tmSet()};
+$('#tm').onclick=e=>{
+  if(e.target===$('#tm')||e.target.id==='tmx'){$('#tm').hidden=true;return}
+  const q=e.target.dataset.h;if(q!==undefined){$('#tmh').value=q;$('#tmc').textContent=hhmm(+q);tmSet()}
+};
+// ---------- memória da nuvem (o que já foi iluminado fica cinza) e quem enxerga o quê ----------
+function memAdd(L,shared){
+  let ch=false;for(let c=0;c<N*N;c++)if(L[c]&&!memG[c]){memG[c]=1;ch=true}
+  if(!ch||memT)return;const sc=S;
+  memT=setTimeout(()=>{memT=null;if(S!==sc)return;const d=fogEnc(memG);if(shared){sc.mem={d};memD=d;commit()}else send({t:'mem',d})},1500);
+}
+function visOf(i){ // itens que se movem só aparecem onde há luz (o mestre vê tudo)
+  if(gm()||i.l==='mapa')return true;
+  const c=cellOf(i.x,i.y);if(c<0||!(fogG[c]&1))return true;
+  if(i.l==='token'&&((i.ow&&i.ow===MYK)||(S.vz!=='i'&&i.lt)))return true; // meu token, ou membro do grupo com luz na visão compartilhada
+  if(fogL[c])return true;
+  return !!(memG[c]&&i.vm); // lembrado e marcado como estrutura (estátua, parede)
+}
+function applyVis(){for(const i of S.items){const e=els.get(i.id);if(e){const v=visOf(i)?'':'hidden';if(e.style.visibility!==v)e.style.visibility=v}}}
+function ownerNames(extra){return[...new Set([...whoMap.values()].map(w=>w.f).concat([...pes.map.values()],extra?[extra]:[]))].filter(Boolean).sort()}
+// arquivos no HD do mestre: pessoas/<nome>/exploracao.json guarda a memória individual de cada jogador, por cena
+async function memFile(f){try{const d=await sub(['pessoas',f],false);return await lerJ(await d.getFileHandle('exploracao.json'))||{}}catch{return null}}
+async function memPut(f,j){const d=await sub(['pessoas',f],true);await writeTo(await d.getFileHandle('exploracao.json',{create:true}),JSON.stringify(j))}
+function memOr(a,b){const g=fogDec(a||''),h=fogDec(b||'');for(let i=0;i<g.length;i++)g[i]|=h[i];return fogEnc(g)}
+async function memWrite(f,sc,d){if(!(host&&FS))return;try{const j=(await memFile(f))||{};j[sc||'_']=memOr(j[sc||'_'],d);await memPut(f,j)}catch{}}
+async function memRead(f,sc){if(!(host&&FS))return'';const j=await memFile(f);return(j&&j[sc||'_'])||''}
+async function memWipe(sc){
+  if(!(host&&FS))return;
+  try{const d=await sub(['pessoas'],false);for await(const[n,h]of d.entries())if(h.kind==='directory'){const j=await memFile(n);if(j&&j[sc]!==undefined){delete j[sc];await memPut(n,j)}}}catch{}
+}
+$('#fvz').onclick=()=>{
+  if(!host)return toast('Só o mestre muda o tipo de visão.');
+  S.vz=S.vz==='i'?'':'i';$('#fvz').textContent=S.vz==='i'?'👁 Visão: individual':'👁 Visão: compartilhada';commit();fogTick(true);
+  toast(S.vz==='i'?'Visão individual: cada jogador revela só pela luz dos tokens dele (defina o dono em 🔗).':'Visão compartilhada: a luz de qualquer token com luz vale para todos.');
+};
+$('#fmem').onclick=async()=>{
+  if(!host)return toast('Só o mestre apaga a memória.');
+  if(!confirm('Apagar a memória de tudo que já foi explorado nesta cena? (vale para todos os jogadores)'))return;
+  S.mem=null;memG=new Uint8Array(N*N);memD='';commit();send({t:'tell',to:'*',sc:SCN.cur,d:{memClear:1}});await memWipe(SCN.cur);fogTick(true);toast('Memória da cena apagada.');
+};
+fogReady=true;
 // régua: 1 bloco da grade (70 px) = escala da mesa (padrão 1 m); mestre e co-mestres podem mudar
 const SC=()=>S.scale||{v:1,u:'m'};
 const rem=new Map(),rLen=p=>{let d=0;for(let i=1;i<p.length;i++)d+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);return d};

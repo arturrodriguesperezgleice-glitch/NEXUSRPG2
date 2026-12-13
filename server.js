@@ -128,6 +128,10 @@ wss.on('connection', (ws, req) => {
       return;
     } else if (ws === room.host) {
       if (m.t === 'sig') return send(room.players.get(m.to), { t: 'sig', d: m.d });
+      if (m.t === 'tell') { // mensagem do mestre para um jogador (to = id) ou para todos de uma cena (to = '*')
+        if (m.to === '*') return typeof m.sc === 'string' && m.sc.length <= 20 ? toScene(room, m.sc, { t: 'tell', d: m.d }) : undefined;
+        return send(room.players.get(m.to), { t: 'tell', d: m.d });
+      }
       if (m.sc !== undefined && (typeof m.sc !== 'string' || m.sc.length > 20)) return;
       if (m.t === 'state') room.states.set(sk(m.sc || room.def), m.state);
       if (m.t === 'scenes' && Array.isArray(m.list)) { // lista de cenas e cena de entrada
@@ -144,7 +148,7 @@ wss.on('connection', (ws, req) => {
         roster(room);
       }
       if (m.t === 'state' || m.t === 'mv' || m.t === 'ms') toScene(room, m.sc, m, m.from);
-    } else if (['need', 'mv', 'upd', 'sig', 'dr', 'de', 'dc', 'fg', 'sc', 'ms', 'au', 'lk'].includes(m.t)) {
+    } else if (['need', 'mv', 'upd', 'sig', 'dr', 'de', 'dc', 'fg', 'sc', 'ms', 'au', 'lk', 'tm', 'mem', 'memq'].includes(m.t)) {
       send(room.host, { ...m, from: ws.id, sc: scOf(room, ws) });
     }
   });
