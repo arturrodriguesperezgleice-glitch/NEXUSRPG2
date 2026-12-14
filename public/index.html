@@ -115,6 +115,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #clk{position:fixed;z-index:4;left:10px;top:max(56px,calc(env(safe-area-inset-top) + 46px));background:#000a;border:1px solid var(--ln);border-radius:8px;padding:3px 9px;font-size:13px}
 #tm{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
 #tm .pn{width:min(420px,94%);height:auto;max-height:88vh;overflow:auto;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.tpm.hostc{pointer-events:auto;cursor:grab}
+.tpm.inv{opacity:.5;outline:1px dashed #fff;border-radius:12px}
+.tpm.off{filter:grayscale(1) drop-shadow(0 0 3px #888);opacity:.6}
+.pl.hl{background:#c39a4533;border-radius:6px}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="vp"><div id="world">
@@ -332,7 +336,7 @@ let SCN={cur:'s1',def:'s1',list:[{id:'s1',n:'Cena 1'}]},SD={},camS={},BG=false,m
 const BGT=new Set(['mv','upd','dr','de','dc','fg','sc','ms','au','lk']); // pedidos de jogadores que podem ser de uma cena que o mestre não está vendo
 if(cfg.anim==='near')cfg.anim='play';else if(cfg.anim==='all')cfg.anim='full';
 const live=new Map(),lvConn=new Map(); // transmissões ao vivo: do mestre (live) e recebidas pelo jogador (lvConn)
-const hlp=new Map(),myHelp={on:false,pct:30,cap:0,sig:''};let srvN=0,strainAt=0,hcSeen=0,hcNet=null,hcJobs=0,hcCtx=null;const TPE=['🚪','🌀','🕳️','⛩️','🏰','🪜','🌌','🔮','🛕','🪞'];let tpk=0,tpA=null; // ajuda comunitária
+const hlp=new Map(),myHelp={on:false,pct:30,cap:0,sig:''};let srvN=0,strainAt=0,hcSeen=0,hcNet=null,hcJobs=0,hcCtx=null;const TPE=['🚪','🌀','🕳️','⛩️','🏰','🪜','🌌','🔮','🛕','🪞'];let tpk=0,tpA=null,tpXd=null,tpXo=null,tpR=null,tpHl=null; // ajuda comunitária
 const els=new Map(), urls=new Map(), asked=new Set(), parts=new Map(), kinds=new Map(), liteC=new Map(), lvls=new Map(), tgt=new Map(), fly=new Set(), seen=new Map(), prog=new Map();
 // ---------- armazenamento: pasta no HD do host (ou IndexedDB se o navegador não permitir) ----------
 const FS=!!window.showDirectoryPicker;let dir=null;
@@ -1323,7 +1327,8 @@ for(const b of['#clist','#tlist'])$(b).onclick=e=>{
 };
 
 // ---------- rede ----------
-const SCOPED=new Set(['state','mv','ms']);let ws;const send=o=>{if(host&&o.t==='state'&&o.state&&(o.state.items||[]).some(i=>i.hd))o={...o,state:{...o.state,items:o.state.items.filter(i=>!i.hd)}}; // tokens escondidos nunca saem do mestre
+const SCOPED=new Set(['state','mv','ms']);let ws;const send=o=>{if(host&&o.t==='state'&&o.state&&(o.state.items||[]).some(i=>i.hd))o={...o,state:{...o.state,items:o.state.items.filter(i=>!i.hd)}};
+  if(host&&o.t==='state'&&o.state&&(o.state.tp||[]).some(t=>t.vis===0))o={...o,state:{...o.state,tp:o.state.tp.filter(t=>t.vis!==0)}}; // portais invisíveis só existem no mestre (ele detecta a entrada deles) // tokens escondidos nunca saem do mestre
   if(host&&o.t==='mv'&&S.items.some(i=>i.id===o.id&&i.hd))return;
   return ws&&ws.readyState===1&&ws.send(JSON.stringify(host&&o.sc===undefined&&SCOPED.has(o.t)?{...o,sc:SCN.cur}:o))}; // mensagens do mestre sobre o mapa vão só para quem está na cena
 function connect(){
@@ -1347,6 +1352,7 @@ function connect(){
     if(m.t==='who'&&host)return void onWho(m);
     if(m.t==='hosted'){setSt('Sala '+ROOM);if(m.ph&&JSON.stringify(m.ph)!==JSON.stringify(PH)){PH=m.ph;if(FS)fsStore.wj('sala.json',{room:ROOM,key:KEY,name:NAME,ph:PH}).catch(()=>{});else try{localStorage.vttPh=JSON.stringify(PH)}catch{}}scnPush()}
     if(m.t==='tell'&&!host){const d=m.d||{};
+      if(d.cam&&typeof d.cam.x==='number'&&typeof d.cam.y==='number'){flyT++;cam.x=innerWidth/2-d.cam.x*cam.s;cam.y=innerHeight/2-d.cam.y*cam.s;applyCam()}
       if(typeof d.k==='string')MYK=d.k.slice(0,30);
       if(d.mem&&typeof d.mem.d==='string'){const g=fogDec(d.mem.d);for(let c=0;c<g.length;c++)if(g[c])memG[c]=1}
       if(d.memClear)memG=new Uint8Array(N*N);
@@ -1389,7 +1395,13 @@ function connect(){
     if(m.t==='host-status'&&!host){if(m.on)startP2P();setSt(m.on?'Conectado à sala '+ROOM:'Anfitrião offline');asked.clear();aReq.clear();fly.clear();queue=[];render()}
     if(m.t==='state'&&!host){if(m.sc!==undefined)mySc=m.sc;S=m.state||{items:[]};if(m.go){enterScene();memG=new Uint8Array(N*N);memD='';fSig='';send({t:'memq'})}callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
     if(m.t==='mv'){const i=S.items.find(i=>i.id===m.id);
-      if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))))){i.x=m.x;i.y=m.y;if(m.end&&isTok(i)){if(m.fr)i.fr=1;else delete i.fr}render();
+      if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||(m.xs&&xsOk(m))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))))){if(host&&!m.end&&!dragFrom.has(i.id))dragFrom.set(i.id,{x:i.x,y:i.y});
+        const sx0=m.end?(dragFrom.get(i.id)||{x:i.x,y:i.y}):null;if(m.end)dragFrom.delete(i.id);
+        i.x=m.x;i.y=m.y;if(host&&m.xs&&m.end&&tpXs(i,m.xs,m.from))return;
+        if(m.end&&isTok(i)){if(m.fr)i.fr=1;else delete i.fr}
+        if(host&&m.end&&m.from&&!m.tp&&!m.xs&&isTok(i)){const td=tpTry(i,sx0.x,sx0.y,true); // portais invisíveis: só o mestre sabe onde estão
+          if(td){if(td.xs){if(tpXs(i,td.xs,m.from))return}else{i.x=td.x;i.y=td.y;delete i.fr;send({t:'tell',to:m.from,d:{cam:{x:td.x,y:td.y}}})}}}
+        render();
         if(host){if(m.end)commit();else send({t:'mv',id:m.id,x:m.x,y:m.y,from:m.from})}}}
   }
   ws.onclose=()=>{setSt('Reconectando…');setTimeout(connect,2000)};
@@ -1406,6 +1418,10 @@ vp.addEventListener('pointerdown',e=>{
   if(pk){drag={pan:true,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false};pkT={x:e.clientX,y:e.clientY};return}
   const hit0=hitItem(e.clientX,e.clientY,e.target);
   if(lcA){const a=lcA;lcA=null;drag=null;tap=null;if(hit0&&hit0.id!==a)joinLink(a,hit0.id);else toast('Laço cancelado.');return}
+  if(host&&!rm&&!fm&&!dm&&!tpk&&!(hit0&&['montaria','token','nota'].includes(hit0.l))){ // marcador de portal por baixo de tokens não atrapalha o token
+    const mk=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.classList&&n.classList.contains('hostc'));
+    if(mk){drag={tpm:{id:mk.dataset.id,e:mk.dataset.e,pt:mk.dataset.k==='p'},x0:e.clientX,y0:e.clientY,moved:false};tap=null;sel=null;return}
+  }
   const tk=rm&&follow&&!!(hit0&&mine(hit0)&&!hit0.k);
   if(rm&&!tk){const w=toW(e.clientX,e.clientY);drag=null;tap=null;rs={p:[w,w]};drawRuler();return}
   if(fm){const w=toW(e.clientX,e.clientY);drag=null;tap=null;fPaint=true;fLast=w;fogApply(w);return}
@@ -1430,6 +1446,10 @@ vp.addEventListener('pointermove',e=>{
   if(rm){if(rs&&e.buttons){rs.p[1]=toW(e.clientX,e.clientY);drawRuler();shareR()}return}
   if(dm){if(dtool==='er'){if(e.buttons)eraseAt(e)}else if(cur){const w=toW(e.clientX,e.clientY),n=cur.p.length;if(Math.hypot(w.x-cur.p[n-2],w.y-cur.p[n-1])>3/cam.s){cur.p.push(Math.round(w.x),Math.round(w.y));$('#dp').innerHTML=pathH(cur)}}return}
   if(!drag)return;
+  if(drag.tpm){ // arrastando um ponto de portal (ponto com emoji): encaixa na grade
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>5)drag.moved=true;
+    if(drag.moved&&drag.tpm.pt){const w=toW(e.clientX,e.clientY),t=(S.tp||[]).find(x=>x.id===drag.tpm.id);if(t){const ed=t[drag.tpm.e];ed.x=cc(w.x);ed.y=cc(w.y);tpDraw()}}
+    return}
   if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>5){
     drag.moved=true;
     try{vp.setPointerCapture(e.pointerId)}catch{}
@@ -1441,12 +1461,16 @@ vp.addEventListener('pointermove',e=>{
 });
 const up=e=>{
   ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;endStroke();endFog();
+  if(drag&&drag.tpm){const d=drag.tpm,mv=drag.moved;drag=null;tap=null;
+    if(mv&&d.pt){const t=(S.tp||[]).find(x=>x.id===d.id);if(t){syncMirror(t);commit();render()}}
+    else if(!mv)openTpl(d.id);
+    return}
   if(pk&&pkT){const q=pkT;pkT=null;if(drag&&drag.pan&&!drag.moved&&!pinch)callPick(q.x,q.y)}
   if(drag&&!drag.moved&&tap){if(tap.hud)openStats(tap.id);else if(drag.pan)sel=tap.id}
   if(drag&&!drag.pan&&drag.moved){const i=drag.it;
     if(isTok(i)){if(e.shiftKey)i.fr=1;else{delete i.fr;const sx=cc(i.x),sy=cc(i.y);if(!crossBlocked(i.x,i.y,sx,sy)){i.x=sx;i.y=sy}}}
     if(rm&&follow&&rs){rs.p[rs.p.length-1]={x:i.x,y:i.y};drawRuler()}
-    const td=tpTry(i,drag.sx,drag.sy);if(td){tpGo(i,td);delete i.fr}for(const q of drag.mates||[]){q.m.x=q.x+(i.x-drag.sx);q.m.y=q.y+(i.y-drag.sy);send({t:'mv',id:q.m.id,x:q.m.x,y:q.m.y,end:true})}send({t:'mv',id:i.id,x:i.x,y:i.y,end:true,tp:td?1:undefined,fr:i.fr?1:undefined});if(host)commit()}
+    const td=tpTry(i,drag.sx,drag.sy);if(td&&td.xs){if(host)tpXs(i,td.xs,null)}else if(td){tpGo(i,td);delete i.fr}for(const q of drag.mates||[]){q.m.x=q.x+(i.x-drag.sx);q.m.y=q.y+(i.y-drag.sy);send({t:'mv',id:q.m.id,x:q.m.x,y:q.m.y,end:true})}send({t:'mv',id:i.id,x:i.x,y:i.y,end:true,tp:td&&!td.xs?1:undefined,xs:td&&td.xs?td.xs:undefined,fr:i.fr?1:undefined});if(host)commit()}
   if(rm&&follow&&rs&&drag&&!drag.pan&&!drag.moved){rs=null;drawRuler()}
   if(rm&&rs)shareR(true);
   drag=null;tap=null;render();save();
@@ -1482,7 +1506,7 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     if (isTok(it)) { if (e.shiftKey) it.fr = 1; else { delete it.fr; it.x = cc(it.x); it.y = cc(it.y); } }
     render();
-    const td = tpTry(it, ox, oy); if (td) { tpGo(it, td); delete it.fr; } send({ t: 'mv', id: it.id, x: it.x, y: it.y, end: true, tp: td ? 1 : undefined, fr: it.fr ? 1 : undefined });
+    const td = tpTry(it, ox, oy); if (td && td.xs) { if (host) tpXs(it, td.xs, null); } else if (td) { tpGo(it, td); delete it.fr; } send({ t: 'mv', id: it.id, x: it.x, y: it.y, end: true, tp: td && !td.xs ? 1 : undefined, xs: td && td.xs ? td.xs : undefined, fr: it.fr ? 1 : undefined });
     if (host) commit();
     return;
   }
@@ -2005,7 +2029,7 @@ function startCallPick(){
   if(!host)return;stopRuler();stopFog();dm=false;cur=null;$('#dt').hidden=true;sel=null;
   pk=true;$('#clb').hidden=false;vp.style.cursor='crosshair';render();
 }
-function stopCallPick(){pk=false;pkT=null;tpk=0;tpA=null;$('#clb span').textContent='📍 Toque numa imagem (de qualquer camada) ou num ponto do mapa. Pode mover e dar zoom antes.';$('#clb').hidden=true;vp.style.cursor=''}
+function stopCallPick(){pk=false;pkT=null;tpk=0;tpA=null;tpXd=null;tpR=null;$('#clb span').textContent='📍 Toque numa imagem (de qualquer camada) ou num ponto do mapa. Pode mover e dar zoom antes.';$('#clb').hidden=true;vp.style.cursor=''}
 function callPick(cx,cy){if(tpk)return tpPick(cx,cy);
   const it=hitItem(cx,cy),n=S.cn||0;
   if(it){S.call={k:'i',i:it.id,n};toast('Destino: '+it.n+'. Toque em ⟳ no menu para chamar todos.')}
@@ -2145,28 +2169,57 @@ function tpPos(e){
   return{x:e.x,y:e.y,w:80,h:80};
 }
 function tpDraw(){
-  const L=$('#L-tp'),T=S.tp||[];let h='',bad=false;
-  T.forEach((t,n)=>{for(const[e,lab]of[[t.a,'A'],[t.b,'B']]){const p=tpPos(e);if(!p){bad=true;continue}
-    if(e.k==='p')h+=`<div class="tpm" style="left:${p.x}px;top:${p.y}px">${TPE[(+e.e||0)%TPE.length]}<i>${lab}${n+1}</i></div>`;
-    else h+=`<div class="tpm tpi" style="left:${p.x}px;top:${p.y-p.h/2}px"><i>🌀 ${lab}${n+1}</i></div>`}});
+  const L=$('#L-tp'),T=S.tp||[],G=gm();let h='',bad=false;
+  T.forEach((t,n)=>{
+    const cross=!!(t.b&&t.b.sc);if(!G&&t.vis===0)return; // invisível: só o mestre e os co-mestres veem
+    const cls=(t.vis===0?' inv':'')+(t.on===0?' off':'')+(host?' hostc':'');
+    for(const[e,lab]of(cross?[[t.a,'A']]:[[t.a,'A'],[t.b,'B']])){
+      const p=tpPos(e);if(!p){bad=true;continue}
+      const at=` data-id="${esc(t.id)}" data-e="${lab==='A'?'a':'b'}" data-k="${e.k}"`,tag=lab+(n+1)+(cross?'→':'');
+      if(e.k==='p')h+=`<div class="tpm${cls}"${at} style="left:${p.x}px;top:${p.y}px">${TPE[(+e.e||0)%TPE.length]}<i>${tag}</i></div>`;
+      else h+=`<div class="tpm tpi${cls}"${at} style="left:${p.x}px;top:${p.y-p.h/2}px"><i>🌀 ${tag}</i></div>`;
+    }
+  });
   if(L._h!==h){L.innerHTML=h;L._h=h}
-  if(bad&&host&&!tpDraw.fx){tpDraw.fx=1;setTimeout(()=>{tpDraw.fx=0;S.tp=(S.tp||[]).filter(t=>tpPos(t.a)&&tpPos(t.b));commit();render()},0)} // imagem apagada: o teleporte some
+  if(bad&&host&&!tpDraw.fx){tpDraw.fx=1;setTimeout(()=>{tpDraw.fx=0;S.tp=(S.tp||[]).filter(t=>tpPos(t.a)&&((t.b&&t.b.sc)||tpPos(t.b)));commit();render()},0)} // imagem apagada: o portal some
 }
 const tpIn=(z,x,y)=>Math.abs(x-z.x)<=z.w/2&&Math.abs(y-z.y)<=z.h/2;
-function tpTry(i,sx,sy){ // o item acabou de ENTRAR em alguma ponta? devolve o destino (já alinhado à grade)
+function tpTry(i,sx,sy,hid){ // o item acabou de ENTRAR em alguma ponta? devolve o destino (já alinhado à grade) ou {xs:id} se o portal leva a outra cena
   if(!(i.l==='token'||i.l==='montaria'))return null;
-  for(const t of S.tp||[])for(const[a,b]of[[t.a,t.b],[t.b,t.a]]){
-    const za=tpPos(a),zb=tpPos(b);if(!za||!zb||za.it===i||zb.it===i)continue;
-    if(tpIn(za,i.x,i.y)&&!tpIn(za,sx,sy))return{x:cc(zb.x),y:cc(zb.y)};
+  for(const t of S.tp||[]){
+    if(t.on===0||(hid&&t.vis!==0))continue; // inativo não funciona; hid = só os invisíveis (o mestre detecta por eles)
+    if(t.b&&t.b.sc){const za=tpPos(t.a);if(za&&za.it!==i&&tpIn(za,i.x,i.y)&&!tpIn(za,sx,sy))return{xs:t.id};continue}
+    for(const[a,b]of[[t.a,t.b],[t.b,t.a]]){
+      const za=tpPos(a),zb=tpPos(b);if(!za||!zb||za.it===i||zb.it===i)continue;
+      if(tpIn(za,i.x,i.y)&&!tpIn(za,sx,sy))return{x:cc(zb.x),y:cc(zb.y)};
+    }
   }
   return null;
 }
 function tpGo(i,d){ // salto instantâneo: o item e a câmera de quem moveu trocam de lugar, sem animação
   i.x=d.x;i.y=d.y;flyT++;cam.x=innerWidth/2-d.x*cam.s;cam.y=innerHeight/2-d.y*cam.s;applyCam();render();toast('🌀 Teleportado!');
 }
-function tpDestOk(x,y){ // mestre: o destino pedido por um jogador precisa ser mesmo uma ponta
-  return(S.tp||[]).some(t=>[t.a,t.b].some(e=>{const p=tpPos(e);return p&&Math.abs(x-p.x)<=p.w/2+70&&Math.abs(y-p.y)<=p.h/2+70}));
+function tpDestOk(x,y){ // mestre: o destino pedido por um jogador precisa ser mesmo uma ponta (portal ativo e na mesma cena)
+  return(S.tp||[]).some(t=>t.on!==0&&!(t.b&&t.b.sc)&&[t.a,t.b].some(e=>{const p=tpPos(e);return p&&Math.abs(x-p.x)<=p.w/2+70&&Math.abs(y-p.y)<=p.h/2+70}));
 }
+const dragFrom=new Map(); // mestre: onde cada token estava quando o jogador começou a arrastar
+function xsOk(m){const t=(S.tp||[]).find(x=>x.id===m.xs),za=t&&t.on!==0&&t.b&&t.b.sc&&tpPos(t.a);return !!za&&Math.abs(m.x-za.x)<=za.w/2+70&&Math.abs(m.y-za.y)<=za.h/2+70}
+function mirrorOf(t){const d=t.b&&t.b.sc;return d&&SD[d]?(SD[d].tp||[]).find(x=>x.id===t.id):null} // a "outra metade" do portal, guardada na cena de destino
+function syncMirror(t){const m=mirrorOf(t);if(!m)return;m.on=t.on;m.vis=t.vis;m.b={...t.a,sc:SCN.cur};sendSt(t.b.sc)}
+function tpXs(it,pid,from){ // atravessa um portal entre cenas: o token muda de cena e quem o movia (e o dono) vai junto, com a câmera
+  const t=(S.tp||[]).find(x=>x.id===pid);
+  if(!host||!t||t.on===0||!t.b||!t.b.sc||!SD[t.b.sc])return false;
+  const dsc=t.b.sc,dS=SD[dsc];let dx,dy;
+  if(t.b.k==='i'){const di=(dS.items||[]).find(x=>x.id===t.b.i);if(!di)return false;dx=cc(di.x);dy=cc(di.y)}else{dx=cc(t.b.x);dy=cc(t.b.y)}
+  S.items=S.items.filter(x=>x!==it);it.x=dx;it.y=dy;delete it.fr;(dS.items=dS.items||[]).push(it);
+  const ids=new Set();if(from)ids.add(from);
+  if(it.ow)for(const[id,w]of whoMap)if(w.f===it.ow)ids.add(id);
+  for(const id of ids){send({t:'go',to:id,sc:dsc});send({t:'tell',to:id,d:{cam:{x:dx,y:dy}}})}
+  if(sel===it.id)sel=null;render();commit();sendSt(dsc);save();
+  toast('🌀 Atravessou para "'+((SCN.list.find(x=>x.id===dsc)||{}).n||'outra cena')+'".');
+  return true;
+}
+function openTpl(id){tpHl=id;pop(true);view('tpl');setTimeout(()=>{tpHl=null},3000)}
 function startTpPick(){
   if(!host)return;startCallPick();tpk=1;tpA=null;
   $('#clb span').textContent='🌀 Teleporte: toque no PONTO A (uma imagem de qualquer camada ou um ponto do mapa). Pode mover e dar zoom antes.';
@@ -2176,16 +2229,42 @@ function tpPick(cx,cy){
   let p;
   if(it)p={k:'i',i:it.id};
   else{const w=toW(cx,cy);p={k:'p',x:Math.floor(w.x/70)*70+35,y:Math.floor(w.y/70)*70+35,e:Math.floor(Math.random()*TPE.length)}} // sem imagem: coloca um emoji de porta
+  if(tpk===3&&tpR){ // realocar uma ponta
+    const t=(S.tp||[]).find(x=>x.id===tpR.id),hl=tpR.id;if(t){t[tpR.end]={...p};syncMirror(t)}
+    stopCallPick();commit();render();openTpl(hl);toast('📍 Portal movido.');return}
+  if(tpXd){ // portal entre cenas: ponto A nesta cena, depois o ponto B na cena de destino
+    if(tpk===1){const k={d:tpXd,o:SCN.cur,a:p};switchScene(k.d);startCallPick();tpk=2;tpXd=k.d;tpXo=k.o;tpA=k.a;$('#clb span').textContent='🌀 Agora, NESTA cena, toque no PONTO B (onde a pessoa chega).';toast('Ponto A marcado. Escolha o destino.');return}
+    const id=uid(),A=tpA,dsc=SCN.cur,osc=tpXo,o=SD[osc];if(!o||osc===dsc)return;
+    (o.tp=o.tp||[]).push({id,a:{...A},b:{...p,sc:dsc}});(S.tp=S.tp||[]).push({id,a:{...p},b:{...A,sc:osc}});
+    tpXd=null;tpXo=null;stopCallPick();commit();sendSt(osc);switchScene(osc);toast('🌀 Portal entre cenas criado! Funciona nos dois sentidos.');return}
   if(tpk===1){tpA=p;tpk=2;$('#clb span').textContent='🌀 Ponto A marcado. Agora toque no PONTO B.';toast('Ponto A marcado.');return}
   const same=tpA.k===p.k&&(p.k==='i'?tpA.i===p.i:tpA.x===p.x&&tpA.y===p.y);
   if(same)return toast('A e B precisam ser lugares diferentes.');
   (S.tp=S.tp||[]).push({id:uid(),a:tpA,b:p});stopCallPick();commit();render();toast('Teleporte criado!');
 }
 function tpUI(){
+  const sn=id=>((SCN.list.find(s=>s.id===id)||{}).n)||'cena';
   const nm=e=>{const p=tpPos(e);return e.k==='i'?(p&&p.it?esc(p.it.n):'imagem'):'ponto '+TPE[(+e.e||0)%TPE.length]};
-  $('#tpl').innerHTML=(S.tp||[]).map((t,n)=>`<div class="pl"><span>${n+1}: A ${nm(t.a)} ↔ B ${nm(t.b)}</span><button data-id="${esc(t.id)}">🗑</button></div>`).join('')||'<p class="hint">Nenhum teleporte ainda. Use o botão 🌀 Teleporte do menu.</p>';
+  const rows=(S.tp||[]).map((t,n)=>{const cross=t.b&&t.b.sc,at=' data-id="'+esc(t.id)+'"';
+    return '<div class="pl'+(t.id===tpHl?' hl':'')+'" style="flex-wrap:wrap"><span>'+(n+1)+': A '+nm(t.a)+(cross?' → 🌐 '+esc(sn(t.b.sc)):' ↔ B '+nm(t.b))+'</span><span>'
+      +'<button data-a="vis"'+at+' title="Visível para os jogadores (invisível continua funcionando)">'+(t.vis===0?'🙈':'👁')+'</button>'
+      +'<button data-a="on"'+at+' title="Ativo ou inativo">'+(t.on===0?'⛔':'⚡')+'</button>'
+      +'<button data-a="ma"'+at+' title="Mover o ponto A">📍A</button>'+(cross?'':'<button data-a="mb"'+at+' title="Mover o ponto B">📍B</button>')
+      +'<button data-a="del"'+at+' title="Excluir">🗑</button></span></div>'}).join('');
+  const dests=SCN.list.filter(s=>s.id!==SCN.cur);
+  $('#tpl').innerHTML=(rows||'<p class="hint">Nenhum teleporte ainda. Use o botão 🌀 Teleporte do menu.</p>')
+    +(dests.length?'<div class="pl" style="margin-top:10px"><select id="tpxs">'+dests.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.n)+'</option>').join('')+'</select><button class="ab" id="tpxn">➕ Portal para outra cena</button></div>':'<p class="hint">Crie outra cena para ligar portais entre cenas.</p>');
 }
-$('#tpl').onclick=e=>{const id=e.target.dataset.id;if(!id||!host)return;S.tp=(S.tp||[]).filter(t=>t.id!==id);commit();render();tpUI()};
+$('#tpl').onclick=e=>{
+  if(!host)return;const id=e.target.dataset.id,a=e.target.dataset.a;
+  if(e.target.id==='tpxn'){const d=$('#tpxs').value;pop(false);startCallPick();tpk=1;tpA=null;tpXd=d;tpXo=null;$('#clb span').textContent='🌀 Portal entre cenas: toque no PONTO A, nesta cena (uma imagem ou um ponto do mapa).';return}
+  const t=(S.tp||[]).find(x=>x.id===id);if(!t)return;
+  if(a==='del'){const m=mirrorOf(t),d=t.b&&t.b.sc;S.tp=S.tp.filter(x=>x.id!==id);if(m){SD[d].tp=SD[d].tp.filter(x=>x.id!==id);sendSt(d)}}
+  else if(a==='vis'){t.vis=t.vis===0?1:0;syncMirror(t)}
+  else if(a==='on'){t.on=t.on===0?1:0;syncMirror(t)}
+  else if(a==='ma'||a==='mb'){pop(false);startCallPick();tpk=3;tpR={id,end:a==='ma'?'a':'b'};$('#clb span').textContent='📍 Toque no novo lugar do ponto '+(a==='ma'?'A':'B')+' (uma imagem ou um ponto do mapa).';return}
+  commit();render();tpUI();
+};
 $('#mtp').onclick=()=>{pop(false);startTpPick()};
 // soltar arquivos direto no mapa (PC): a imagem aparece onde o mouse soltou
 async function hostPlace(f,l,pos){
