@@ -142,7 +142,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <input type="range" id="tmh" min="0" max="24" step="0.25" style="width:100%">
 <div class="chips" id="tmq" style="margin-top:8px"><button data-h="6">🌅 Amanhecer</button><button data-h="12">☀️ Meio-dia</button><button data-h="18">🌇 Entardecer</button><button data-h="22">🌙 Noite</button></div>
 <div class="fl"><label>Escuridão máxima (%)<input type="number" id="tmd" min="0" max="100" step="5"></label><label>A hora anda sozinha<select id="tms"><option value="0">Parada</option><option value="1">1 h por minuto</option><option value="0.2">1 h a cada 5 min</option><option value="0.1">1 h a cada 10 min</option></select></label></div>
-<label class="ck"><input type="checkbox" id="tmk"> Mostrar o relógio para todos</label>
+<label class="ck"><input type="checkbox" id="tmk"> Mostrar o relógio para os jogadores</label>
+<label class="ck"><input type="checkbox" id="tmkm"> Mostrar o relógio para mim (mestre)</label>
 <p class="hint">Escurece o mapa, os props e as montarias (tokens continuam visíveis). Use o pincel 🏠 da nuvem de guerra para marcar interiores, que não escurecem. A luz dos tokens clareia ao redor.</p></div></div>
 <div id="fm" hidden><div class="pn"><header><button class="sq" id="fmx" aria-label="Fechar">✕</button><h2 id="fmt">Laço</h2></header>
 <div id="fmlk" class="arow" style="flex-wrap:wrap"></div><div id="fmgm" class="fl" style="margin-top:8px"><label>Dono do token<select id="fmow"></select></label><label class="ck" style="margin-top:20px"><input type="checkbox" id="fmvm"> Visível na memória (estátua, parede)</label></div>
@@ -1360,7 +1361,7 @@ function connect(){
       fSig='';fogTick(true)}
     if(host&&m.from&&m.t==='mem'&&typeof m.d==='string'&&m.d.length<200000)whoOf(m.from).then(f=>memWrite(f,m.sc,m.d));
     if(host&&m.from&&m.t==='memq')whoOf(m.from).then(async f=>send({t:'tell',to:m.from,d:{mem:{sc:m.sc||'_',d:await memRead(f,m.sc)}}}));
-    if(host&&m.t==='tm'&&cmOf(m.from)&&m.tm&&typeof m.tm==='object'){const t=m.tm;inSc(m.sc,()=>{S.tm={h:Math.min(24,Math.max(0,+t.h||0)),dk:Math.min(1,Math.max(0,+t.dk||0)),sp:[0,1,.2,.1].includes(+t.sp)?+t.sp:0,clk:t.clk?1:0,t0:Date.now()};commit();fogTick(true)})}
+    if(host&&m.t==='tm'&&cmOf(m.from)&&m.tm&&typeof m.tm==='object'){const t=m.tm;inSc(m.sc,()=>{S.tm={h:Math.min(24,Math.max(0,+t.h||0)),dk:Math.min(1,Math.max(0,+t.dk||0)),sp:[0,1,.2,.1].includes(+t.sp)?+t.sp:0,clk:t.clk?1:0,clkm:t.clkm===0?0:1,t0:Date.now()};commit();fogTick(true)})}
     if(m.t==='roster'){rosterL=m.list;if(host)for(const L of[...live.values()])if(L.owner&&!rosterL.some(x=>x.id===L.owner))lvStop(L.id);rostUI();permUI();if(host&&!$('#pop').hidden&&!$('#v-scn').hidden)scnUI();if(host){if(rosterL.some(x=>x.id))for(const k of[...hlp.keys()])if(!rosterL.some(x=>x.id===k))hlp.delete(k);hjUI()}if(host&&aList().length)commit()} // commit renova o relógio dos jogadores novos
     if(m.t==='upd'&&host){const i=S.items.find(i=>i.id===m.id),g=cmOf(m.from);
       if(i&&(g||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))){applyP(i,m.p||{},g);if(g&&m.p&&m.p.l&&store.move)store.move(i.a,i.l).catch(()=>{});S.items=S.items.filter(x=>!x.del);render();commit()}}
@@ -1904,7 +1905,7 @@ function dayCurve(h){ // 0 = dia claro, 1 = noite fechada
 }
 function curHour(){const t=S.tm;if(!t)return null;const h=((+t.h||0)+(+t.sp||0)*(Date.now()-(t.t0||Date.now()))/60000)%24;return h<0?h+24:h}
 function hhmm(h){return String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor((h%1)*60)).padStart(2,'0')}
-function clkUI(){const el=$('#clk'),h=curHour();if(h===null||(S.tm.clk===0&&!gm())){el.hidden=true;return}el.hidden=false;const s=(dayCurve(h)>.5?'🌙 ':'☀️ ')+hhmm(h);if(el.textContent!==s)el.textContent=s}
+function clkUI(){const el=$('#clk'),h=curHour();if(h===null||(gm()?S.tm.clkm===0:S.tm.clk===0)){el.hidden=true;return}el.hidden=false;const s=(dayCurve(h)>.5?'🌙 ':'☀️ ')+hhmm(h);if(el.textContent!==s)el.textContent=s}
 function nightDraw(){
   const x=$('#nightc').getContext('2d'),t=S.tm,h=curHour();
   if(h===null||!(t.dk>0)){x.clearRect(0,0,N,N);nightOut();return}
@@ -1920,13 +1921,13 @@ function nightOut(col,a){ // fora da grade de 11200 px o véu usa a mesma cor e 
   const c=col&&a>.01?'rgba('+col.map(Math.round).join(',')+','+a.toFixed(3)+')':'transparent';
   for(const id of['ns1','ns2','ns3','ns4'])$('#'+id).style.background=c;
 }
-function openTm(){const t=S.tm||{h:12,dk:.8,sp:0,clk:1},h=curHour();$('#tmh').value=h===null?t.h:h;$('#tmd').value=Math.round((t.dk||0)*100);$('#tms').value=String(t.sp||0);$('#tmk').checked=t.clk!==0;$('#tmc').textContent=hhmm(+$('#tmh').value);$('#tm').hidden=false}
+function openTm(){const t=S.tm||{h:12,dk:.8,sp:0,clk:1},h=curHour();$('#tmh').value=h===null?t.h:h;$('#tmd').value=Math.round((t.dk||0)*100);$('#tms').value=String(t.sp||0);$('#tmk').checked=t.clk!==0;$('#tmkm').checked=t.clkm!==0;$('#tmc').textContent=hhmm(+$('#tmh').value);$('#tm').hidden=false}
 function tmSet(){
-  const tm={h:+$('#tmh').value,dk:Math.min(1,Math.max(0,(+$('#tmd').value||0)/100)),sp:+$('#tms').value||0,clk:$('#tmk').checked?1:0,t0:Date.now()};
+  const tm={h:+$('#tmh').value,dk:Math.min(1,Math.max(0,(+$('#tmd').value||0)/100)),sp:+$('#tms').value||0,clk:$('#tmk').checked?1:0,clkm:$('#tmkm').checked?1:0,t0:Date.now()};
   if(host){S.tm=tm;commit();fogTick(true)}else send({t:'tm',tm});
 }
 $('#tm').oninput=e=>{if(e.target.id==='tmh')$('#tmc').textContent=hhmm(+e.target.value);if(['tmh','tmd'].includes(e.target.id))tmSet()};
-$('#tm').onchange=e=>{if(['tms','tmk'].includes(e.target.id))tmSet()};
+$('#tm').onchange=e=>{if(['tms','tmk','tmkm'].includes(e.target.id))tmSet()};
 $('#tm').onclick=e=>{
   if(e.target===$('#tm')||e.target.id==='tmx'){$('#tm').hidden=true;return}
   const q=e.target.dataset.h;if(q!==undefined){$('#tmh').value=q;$('#tmc').textContent=hhmm(+q);tmSet()}
