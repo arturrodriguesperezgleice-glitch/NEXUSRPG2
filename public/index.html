@@ -124,7 +124,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="vp"><div id="world">
   <div class="layer" id="L-mapa"></div><div id="grid"></div>
   <svg id="dr" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg><svg id="dm" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg><svg id="dp" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg>
-  <div class="layer" id="L-prop"></div><div class="layer" id="L-tp"></div><div class="layer" id="L-montaria"></div><canvas id="nightc" width="160" height="160" style="position:absolute;left:-5600px;top:-5600px;width:11200px;height:11200px;pointer-events:none"></canvas>
+  <div class="layer" id="L-prop"></div><div class="layer" id="L-tp"></div><div class="layer" id="L-montaria"></div><canvas id="nightc" width="160" height="160" style="position:absolute;left:-5600px;top:-5600px;width:11200px;height:11200px;pointer-events:none"></canvas><!-- fora dessa grade, quatro faixas gigantes continuam o véu da noite pelo mapa inteiro -->
+<div id="ns1" style="position:absolute;left:-400000px;top:-400000px;width:800000px;height:394400px;pointer-events:none"></div><div id="ns2" style="position:absolute;left:-400000px;top:5600px;width:800000px;height:394400px;pointer-events:none"></div><div id="ns3" style="position:absolute;left:-400000px;top:-5600px;width:394400px;height:11200px;pointer-events:none"></div><div id="ns4" style="position:absolute;left:5600px;top:-5600px;width:394400px;height:11200px;pointer-events:none"></div>
   <div class="layer" id="L-token"></div><div class="layer" id="L-nota"></div>
   <div id="cpin" hidden style="position:absolute;font-size:34px;line-height:1;pointer-events:none;z-index:9;transform-origin:50% 100%">📍</div>
   <canvas id="fogc" width="160" height="160" style="position:absolute;left:-5600px;top:-5600px;width:11200px;height:11200px;pointer-events:none"></canvas>
@@ -1906,14 +1907,18 @@ function hhmm(h){return String(Math.floor(h)).padStart(2,'0')+':'+String(Math.fl
 function clkUI(){const el=$('#clk'),h=curHour();if(h===null||(S.tm.clk===0&&!gm())){el.hidden=true;return}el.hidden=false;const s=(dayCurve(h)>.5?'🌙 ':'☀️ ')+hhmm(h);if(el.textContent!==s)el.textContent=s}
 function nightDraw(){
   const x=$('#nightc').getContext('2d'),t=S.tm,h=curHour();
-  if(h===null||!(t.dk>0)){x.clearRect(0,0,N,N);return}
-  const dc=dayCurve(h),a0=dc*t.dk;if(a0<.01){x.clearRect(0,0,N,N);return}
+  if(h===null||!(t.dk>0)){x.clearRect(0,0,N,N);nightOut();return}
+  const dc=dayCurve(h),a0=dc*t.dk;if(a0<.01){x.clearRect(0,0,N,N);nightOut();return}
   const m=Math.min(1,Math.max(0,(dc-.3)/.6)),col=[255+(8-255)*m,150+(14-150)*m,70+(48-70)*m],im=x.createImageData(N,N),D=im.data;
   for(let i=0;i<N*N;i++){
     if(fogG[i]&16)continue; // interior não escurece
     const o=i*4,a=a0*(1-nightV[i]/255*.95);D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=Math.round(a*255);
   }
-  x.putImageData(im,0,0);
+  x.putImageData(im,0,0);nightOut(col,a0);
+}
+function nightOut(col,a){ // fora da grade de 11200 px o véu usa a mesma cor e escuridão, para a noite valer no mapa inteiro
+  const c=col&&a>.01?'rgba('+col.map(Math.round).join(',')+','+a.toFixed(3)+')':'transparent';
+  for(const id of['ns1','ns2','ns3','ns4'])$('#'+id).style.background=c;
 }
 function openTm(){const t=S.tm||{h:12,dk:.8,sp:0,clk:1},h=curHour();$('#tmh').value=h===null?t.h:h;$('#tmd').value=Math.round((t.dk||0)*100);$('#tms').value=String(t.sp||0);$('#tmk').checked=t.clk!==0;$('#tmc').textContent=hhmm(+$('#tmh').value);$('#tm').hidden=false}
 function tmSet(){
