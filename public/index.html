@@ -119,6 +119,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tpm.inv{opacity:.5;outline:1px dashed #fff;border-radius:12px}
 .tpm.off{filter:grayscale(1) drop-shadow(0 0 3px #888);opacity:.6}
 .pl.hl{background:#c39a4533;border-radius:6px}
+#zm{position:fixed;z-index:4;left:10px;bottom:max(10px,env(safe-area-inset-bottom));background:#000a;border:1px solid var(--ln);border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer}
+#bsz{font-size:11px;opacity:.85;white-space:nowrap;padding:0 4px}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="vp"><div id="world">
@@ -134,9 +136,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 <button class="fab" id="menu">☰ Menu</button><button class="fab" id="rf" title="Recarregar imagens">⟳</button><button class="fab" id="au" title="Músicas e efeitos sonoros">🎵</button><button class="fab" id="cam" title="Câmera e tela do PC">📷</button><button class="fab" id="tab" title="Aba do Chrome com áudio">🌐</button><button class="fab" id="hj" hidden title="Chamar os jogadores para ajudar com a internet">🤝 Ajuda comunitária</button>
 <span id="st"></span>
 <button class="fab" id="inv">🔗 Convite</button><button class="fab" id="lt">⚡ Leve</button><button class="fab" id="hs" hidden title="Seu contrato de ajuda comunitária"></button>
-<div id="bar" hidden><span id="bn"></span><select id="bl" class="ho"></select><button id="bk" data-a="k"></button><button id="bhd" hidden data-a="hd" title="Esconder dos jogadores (você continua vendo, transparente)">👻</button><button id="bq" hidden data-a="q" title="Qualidade do áudio (kbps): toque para trocar">🎚</button><button id="bpr" hidden data-a="pr" title="Priorizar áudio: o vídeo atrasa de 3 a 6 s, mas o som não falha">🎧</button><button id="bau" hidden data-a="au" title="Som do vídeo (ligar/desligar)">🔇</button><button data-a="fl" title="Espelhar (flip) — tecla F">↔</button><button data-a="fm" title="Laço e imagens adicionais">🔗</button><button class="ho" data-a="-">−</button><button class="ho" data-a="+">+</button><button class="ho" data-a="r">↻</button><button class="ho" data-a="d">🗑</button></div>
+<div id="bar" hidden><span id="bn"></span><span id="bsz"></span><select id="bl" class="ho"></select><button id="bk" data-a="k"></button><button id="bhd" hidden data-a="hd" title="Esconder dos jogadores (você continua vendo, transparente)">👻</button><button id="bq" hidden data-a="q" title="Qualidade do áudio (kbps): toque para trocar">🎚</button><button id="bpr" hidden data-a="pr" title="Priorizar áudio: o vídeo atrasa de 3 a 6 s, mas o som não falha">🎧</button><button id="bau" hidden data-a="au" title="Som do vídeo (ligar/desligar)">🔇</button><button data-a="fl" title="Espelhar (flip) — tecla F">↔</button><button data-a="fm" title="Laço e imagens adicionais">🔗</button><button class="ho" data-a="-">−</button><button class="ho" data-a="+">+</button><button class="ho" data-a="r">↻</button><button class="ho" data-a="d">🗑</button></div>
 <div id="rost"></div>
-<div id="clk" hidden></div>
+<div id="clk" hidden></div><div id="zm" title="Zoom da mesa — toque para voltar a 100%">100%</div>
 <div id="tm" hidden><div class="pn"><header><button class="sq" id="tmx" aria-label="Fechar">✕</button><h2>Horário do dia</h2></header>
 <p id="tmc" style="font-size:34px;text-align:center;margin:4px 0">12:00</p>
 <input type="range" id="tmh" min="0" max="24" step="0.25" style="width:100%">
@@ -505,7 +507,7 @@ function render(){
     }else if(H)H.remove();
   }
   const it=S.items.find(i=>i.id===sel),show=it&&(mine(it)||(it.lv&&!host));$('#bar').hidden=!show;
-  if(show){$('#bn').textContent=it.n+(it.g?' 🔗':'');$('#bl').value=it.l;$('#bk').textContent=it.k?'🔓':'🔒';$('#bk').hidden=(!gm()&&it.l==='mapa')||!mine(it);{const lp=!host&&!!it.lv,sc=lvPr.get(it.lv)||0,b=$('#bpr');b.hidden=!lp;b.classList.toggle('on',!!sc);b.textContent=sc?'🎧 '+sc+'s':'🎧';const q=$('#bq');q.hidden=!lp;const kb=lvQ.get(it.lv)||128;q.textContent='🎚 '+kb+'k';q.title=kb>128?'Qualidade do áudio: acima de 128k o som extra vem de outro jogador (alivia o mestre). Toque para trocar.':'Qualidade do áudio (kbps): toque para trocar'}const iv=!!it.yt||(kinds.get(it.a)||it.m).startsWith('video');$('#bau').hidden=!(gm()&&iv);$('#bau').textContent=it.au?'🔊':'🔇'}
+  if(show){$('#bn').textContent=it.n+(it.g?' 🔗':'');$('#bsz').textContent=sizeTxt(it);$('#bl').value=it.l;$('#bk').textContent=it.k?'🔓':'🔒';$('#bk').hidden=(!gm()&&it.l==='mapa')||!mine(it);{const lp=!host&&!!it.lv,sc=lvPr.get(it.lv)||0,b=$('#bpr');b.hidden=!lp;b.classList.toggle('on',!!sc);b.textContent=sc?'🎧 '+sc+'s':'🎧';const q=$('#bq');q.hidden=!lp;const kb=lvQ.get(it.lv)||128;q.textContent='🎚 '+kb+'k';q.title=kb>128?'Qualidade do áudio: acima de 128k o som extra vem de outro jogador (alivia o mestre). Toque para trocar.':'Qualidade do áudio (kbps): toque para trocar'}const iv=!!it.yt||(kinds.get(it.a)||it.m).startsWith('video');$('#bau').hidden=!(gm()&&iv);$('#bau').textContent=it.au?'🔊':'🔇'}
   document.querySelectorAll('.ho').forEach(e=>e.hidden=!gm());$('#bhd').hidden=!host;
   if(host&&live.size)for(const[id,L]of live)if(!L.pend&&!L.parked&&!Object.values(SD).some(o=>(o.items||[]).some(i=>i.lv===id))){if(L.owner){L.parked=true;setTimeout(lvUI,0)}else setTimeout(()=>lvStop(id),0)} // apagar o item devolve a câmera do jogador ao painel
   $('#cam').hidden=$('#tab').hidden=!okP('cv');if(!okP('cv')){$('#cp').hidden=true;$('#tp').hidden=true} // item apagado: encerra a transmissão
@@ -515,10 +517,10 @@ function render(){
 }
 // grid infinito: o #grid só cobre a área visível (mais uma folga) e acompanha a câmera, sempre alinhado aos múltiplos de 70
 const gridUpd=()=>{const g=$('#grid').style,G=70,s=cam.s;g.left=Math.floor(-cam.x/s/G)*G-G+'px';g.top=Math.floor(-cam.y/s/G)*G-G+'px';g.width=Math.ceil(innerWidth/s/G)*G+3*G+'px';g.height=Math.ceil(innerHeight/s/G)*G+3*G+'px'};
-const applyCam=()=>{$('#world').style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;gridUpd();if(rs||rem.size)drawRuler();callPin()};
+const applyCam=()=>{$('#world').style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;gridUpd();if(rs||rem.size)drawRuler();callPin();zmUI()};
 addEventListener('resize',gridUpd);gridUpd();
 const toW=(cx,cy)=>({x:(cx-cam.x)/cam.s,y:(cy-cam.y)/cam.s});
-function zoomAt(cx,cy,s){s=Math.min(4,Math.max(.1,s));const w=toW(cx,cy);cam.s=s;cam.x=cx-w.x*s;cam.y=cy-w.y*s;applyCam()}
+function zoomAt(cx,cy,s){s=Math.min(200,Math.max(.002,s)); /* sem limite prático: de 0,2% a 20000% */const w=toW(cx,cy);cam.s=s;cam.x=cx-w.x*s;cam.y=cy-w.y*s;applyCam()}
 
 // ---------- arquivos: host lê do aparelho, jogadores pedem ao host ----------
 async function want(a){
@@ -1613,7 +1615,7 @@ function applyP(i,p,h){for(const k in p){
   else if(k==='nm'){if(p.nm)i.n=String(p.nm).slice(0,40)}
   else if(k==='fd'){const d=p.fd;i.fd=d&&typeof d==='object'?{n:String(d.n||'').slice(0,60),c:String(d.c||'').slice(0,40),o:String(d.o||'').slice(0,120),l:String(d.l||'').slice(0,2000)}:null}
   else if(k==='l'&&h&&LAYERS.some(l=>l[0]===p.l))i.l=p.l
-  else if(h&&(k==='w'||k==='h'))i[k]=Math.max(10,Math.min(8000,+p[k]||0));
+  else if(h&&(k==='w'||k==='h')){if(k==='w'&&!i.w0)i.w0=i.w;i[k]=Math.max(5,Math.min(100000,+p[k]||0))}
   else if(h&&k==='r')i.r=(((+p.r||0)%360)+360)%360;
   else if(h&&k==='au')i.au=p.au?1:0
   else if(host&&h&&k==='hd')i.hd=p.hd?1:0 // esconder do jogador: só o mestre
@@ -1636,7 +1638,7 @@ $('#bar').onclick=e=>{
   if(a==='hd'&&host){patch(i.id,{hd:i.hd?0:1});return toast(i.hd?'Token escondido dos jogadores.':'Token visível para todos.')}
   if(!gm())return;
   if(a==='au')return patch(i.id,{au:i.au?0:1});
-  if(a==='+'||a==='-'){const f=a==='+'?1.15:1/1.15;patch(i.id,{w:i.w*f,h:i.h*f})}
+  if(a==='+'||a==='-'){const f=a==='+'?1.15:1/1.15;patch(i.id,{w:i.w*f,h:i.h*f});toast('📏 '+sizeTxt(i))}
   if(a==='r')patch(i.id,{r:((i.r||0)+90)%360});
   if(a==='d')patch(i.id,{del:1});
 };
@@ -1968,6 +1970,13 @@ $('#fmem').onclick=async()=>{
   S.mem=null;memG=new Uint8Array(N*N);memD='';commit();send({t:'tell',to:'*',sc:SCN.cur,d:{memClear:1}});await memWipe(SCN.cur);fogTick(true);toast('Memória da cena apagada.');
 };
 fogReady=true;
+// tamanho do item pela régua geral da cena (1 bloco da grade = S.scale) e porcentagem de zoom
+function sizeTxt(i){
+  const sc=S.scale||{v:1,u:'m'},f=n=>String(Math.round(n*100)/100).replace('.',','),w=i.w/70*sc.v,h=i.h/70*sc.v,k=i.w0?i.w/i.w0:1;
+  return f(w)+(Math.abs(w-h)>.005?' × '+f(h):'')+' '+sc.u+(Math.abs(k-1)>.005?' · ×'+f(k):'');
+}
+function zmUI(){const e=$('#zm');if(!e)return;const p=cam.s*100,t=(p>=10?Math.round(p):p.toFixed(1))+'%';if(e.textContent!==t)e.textContent=t}
+$('#zm').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,1);
 // régua: 1 bloco da grade (70 px) = escala da mesa (padrão 1 m); mestre e co-mestres podem mudar
 const SC=()=>S.scale||{v:1,u:'m'};
 const rem=new Map(),rLen=p=>{let d=0;for(let i=1;i<p.length;i++)d+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);return d};
@@ -1994,7 +2003,7 @@ function stopRuler(){if(share&&rm)offR();rm=false;rs=null;$('#mt').hidden=true;d
 $('#mx').onclick=()=>{stopRuler();vp.style.cursor=''};
 $('#mt').onchange=()=>{
   if(!gm())return;const v=Math.max(0.01,+$('#mv').value||1),u=$('#mu').value;
-  S.scale={v,u};if(host)commit();else send({t:'sc',v,u});drawRuler();
+  S.scale={v,u};if(host)commit();else send({t:'sc',v,u});drawRuler();render();
 };
 
 // ---------- chamador de câmera: o mestre escolhe uma imagem (qualquer camada) ou um ponto; ⟳ leva a câmera de todos até lá ----------
