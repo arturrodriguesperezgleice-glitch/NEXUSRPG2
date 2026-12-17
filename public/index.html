@@ -16,6 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .it>.m{width:100%;height:100%;object-fit:fill;display:block;-webkit-user-drag:none;pointer-events:none}
 .it.ld{background:#3a3028;outline:1px dashed var(--ln)}
 .it.sel>.m{filter:drop-shadow(0 0 1px var(--br)) drop-shadow(0 0 1px var(--br)) drop-shadow(0 0 3px var(--br))}
+#L-mapa .it.sel>.m,#L-mapa .it.gm>.m{filter:none}#L-mapa .it.sel{outline:calc(3px / var(--zs,1)) solid var(--br)}#L-mapa .it.gm{outline:calc(2px / var(--zs,1)) solid #6cf}
 .it.hd{opacity:.4}.it.hd::before{content:'👻';position:absolute;right:2px;top:2px;font-size:13px;z-index:3;pointer-events:none}
 .hud{position:absolute;left:0;right:0;top:100%;text-align:center}
 .hb{position:relative;height:10px;margin-top:3px;background:#000b;border-radius:5px;overflow:hidden}
@@ -482,7 +483,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clea
 const setSt=t=>$('#st').textContent=t;
 
 // ---------- renderização ----------
-const mkM=t=>{const m=document.createElement(t==='IFRAME'?'iframe':t==='VIDEO'?'video':'img');m.className='m';m.draggable=false;if(t==='VIDEO')Object.assign(m,{muted:true,loop:true,autoplay:true,playsInline:true});if(t==='IFRAME'){m.allow='autoplay; encrypted-media; picture-in-picture';m.setAttribute('frameborder','0')}return m};
+const mkM=t=>{const m=document.createElement(t==='IFRAME'?'iframe':t==='VIDEO'?'video':'img');m.className='m';m.draggable=false;m.decoding='async';if(t==='VIDEO')Object.assign(m,{muted:true,loop:true,autoplay:true,playsInline:true});if(t==='IFRAME'){m.allow='autoplay; encrypted-media; picture-in-picture';m.setAttribute('frameborder','0')}return m};
 function render(){
   if(BG)return;
   const ids=new Set(S.items.map(i=>i.id));
@@ -496,7 +497,7 @@ function render(){
     const u=i.yt?ytUrl(i):(i.u||urls.get(i.a));if(tg==='VIDEO')vidSnd(m,i);
     if(i.lv)lvShow(e,m,i);else if(u){if(m.dataset.u!==u){m.src=u;m.dataset.u=u;e.classList.remove('ld');m.play&&m.play().catch(()=>{})}}else{e.classList.add('ld');m.removeAttribute('src');delete m.dataset.u;let g=e.querySelector('.pg');if(!g){g=document.createElement('div');g.className='pg';g.innerHTML='<span class="t"></span><div class="pb"><i></i></div>';e.append(g)}pgSet(g,i.a);want(i.a)}
     Object.assign(e.style,{left:i.x-i.w/2+'px',top:i.y-i.h/2+'px',width:i.w+'px',height:i.h+'px'});
-    m.style.transform=`rotate(${i.r||0}deg)${i.fl?' scaleX(-1)':''}`;
+    m.style.transform=(i.r||i.fl)?`rotate(${i.r||0}deg)${i.fl?' scaleX(-1)':''}`:'';
     e.classList.toggle('sel',i.id===sel);e.classList.toggle('gm',!!(i.g&&gsel&&i.g===gsel&&i.id!==sel));e.classList.toggle('lk',!!i.k);e.classList.toggle('hd',!!i.hd);
     let H=e.querySelector('.hud');
     if(i.l==='token'){
@@ -516,8 +517,10 @@ function render(){
   if(fogReady)applyVis();
 }
 // grid infinito: o #grid só cobre a área visível (mais uma folga) e acompanha a câmera, sempre alinhado aos múltiplos de 70
-const gridUpd=()=>{const g=$('#grid').style,G=70,s=cam.s;g.left=Math.floor(-cam.x/s/G)*G-G+'px';g.top=Math.floor(-cam.y/s/G)*G-G+'px';g.width=Math.ceil(innerWidth/s/G)*G+3*G+'px';g.height=Math.ceil(innerHeight/s/G)*G+3*G+'px'};
-const applyCam=()=>{$('#world').style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;gridUpd();if(rs||rem.size)drawRuler();callPin();zmUI()};
+const gridUpd=()=>{const g=$('#grid').style,G=70,s=cam.s;g.display=G*s<7?'none':'';g.left=Math.floor(-cam.x/s/G)*G-G+'px';g.top=Math.floor(-cam.y/s/G)*G-G+'px';g.width=Math.ceil(innerWidth/s/G)*G+3*G+'px';g.height=Math.ceil(innerHeight/s/G)*G+3*G+'px'};
+let camQ=0,camT=0,lodT=0,dwT=0,lodK=0,lodSlow=0,lodLast=0,lodCool=0;const bigM=new Map(),lodS=new Map(); // lodS: id -> {hi,lo,mode} (versões do mapa para o mestre)
+const flushCam=()=>{camQ=0;lodMove();const w=$('#world');w.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;w.style.setProperty('--zs',cam.s);w.style.willChange='transform';clearTimeout(camT);camT=setTimeout(()=>{w.style.willChange=''},220);clearTimeout(lodT);lodT=setTimeout(()=>lodTick(),600);clearTimeout(dwT);dwT=setTimeout(()=>lodTick(true),2500);gridUpd();if(rs||rem.size)drawRuler();callPin();zmUI()};
+const applyCam=()=>{if(!camQ)camQ=requestAnimationFrame(flushCam)}; // vários eventos de roda/arrasto no mesmo quadro viram uma só atualização
 addEventListener('resize',gridUpd);gridUpd();
 const toW=(cx,cy)=>({x:(cx-cam.x)/cam.s,y:(cy-cam.y)/cam.s});
 function zoomAt(cx,cy,s){s=Math.min(200,Math.max(.002,s)); /* sem limite prático: de 0,2% a 20000% */const w=toW(cx,cy);cam.s=s;cam.x=cx-w.x*s;cam.y=cy-w.y*s;applyCam()}
@@ -527,12 +530,12 @@ async function want(a){
   if(!host&&lite)return;
   if(asked.has(a))return;asked.add(a);
   if(host){let r=await store.get(a).catch(()=>null);if(!r){idx=null;r=await store.get(a).catch(()=>null)} // não achou: relê a pasta e tenta de novo
-    if(r){urls.set(a,URL.createObjectURL(r.blob));render()}else{prog.set(a,'não encontrado ('+a.slice(0,6)+')');pgUpd(a)}}
+    if(r){urls.set(a,URL.createObjectURL(r.blob));render();slim(r)}else{prog.set(a,'não encontrado ('+a.slice(0,6)+')');pgUpd(a)}}
   else{const K=a+'|2',ask=f=>p2pWait.then(()=>send({t:'need',a,lv:2,ws:f}));ask(0);
     const w=n=>setTimeout(()=>{if(urls.has(a)||!asked.has(a)||n>10)return;if(Date.now()-(rx.get(K)||0)>10000){parts.delete(K);ask(1)}w(n+1)},12000);w(0)} // se parar, pede de novo pelo servidor
 }
-async function mkLite(r,max){
-  const ck=r.id+':'+max;if(liteC.has(ck))return liteC.get(ck);
+async function mkLite(r,max,q){
+  q=q||.72;const ck=r.id+':'+max+(q!==.72?':'+q:'');if(liteC.has(ck))return liteC.get(ck);
   let src,w,h,tmp;
   try{
     if(r.mime.startsWith('video')){
@@ -543,11 +546,75 @@ async function mkLite(r,max){
     }else{src=await createImageBitmap(r.blob);w=src.width;h=src.height}
     const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*k|0);c.height=Math.max(1,h*k|0);
     c.getContext('2d').drawImage(src,0,0,c.width,c.height);
-    const blob=await new Promise(ok=>c.toBlob(ok,'image/webp',.72));
+    const blob=await new Promise(ok=>c.toBlob(ok,'image/webp',q));
     if(!blob)throw 0;
     const o={blob,mime:'image/webp'};liteC.set(ck,o);return o;
   }catch{return r}
   finally{tmp&&URL.revokeObjectURL(tmp)}
+}
+// mestre: imagem enorme (mapa) é trocada por uma versão de até 6144 px (WebP) só para exibir; o arquivo original fica intacto na pasta
+const SLIM=6144;
+const slimM=new Map(); // id -> versão reduzida (ou null se a imagem já é pequena)
+async function slimOf(r){
+  if(!r||!/^image\/(png|jpeg|webp|avif|bmp)/.test(r.mime))return r;
+  if(slimM.has(r.id)){const l=slimM.get(r.id);return l?{...r,blob:l.blob,mime:l.mime}:r}
+  try{
+    const b=await createImageBitmap(r.blob),big=Math.max(b.width,b.height);b.close&&b.close();bigM.set(r.id,big);
+    if(big<=SLIM){slimM.set(r.id,null);return r}
+    const l=await mkLite(r,SLIM,.88);if(!l||l===r||!l.blob){slimM.set(r.id,null);return r}
+    slimM.set(r.id,l);return{...r,blob:l.blob,mime:l.mime};
+  }catch{return r}
+}
+async function slim(r){
+  if(!host||!r)return;
+  const l=await slimOf(r);
+  if(l!==r){const old=urls.get(r.id);urls.set(r.id,URL.createObjectURL(l.blob));render();if(old)setTimeout(()=>URL.revokeObjectURL(old),4000)}
+  if((bigM.get(r.id)||0)>3000){ // mapa grande: níveis lo (2048 px), hi (até 6144 px) e orig (arquivo original, só quando fica parado e de perto)
+    const lo=await mkLite(r,2048,.82);if(!lo||lo===r||!lo.blob)return;
+    const prev=lodS.get(r.id);if(prev)setTimeout(()=>{URL.revokeObjectURL(prev.lo);prev.orig&&URL.revokeObjectURL(prev.orig)},4000);
+    lodS.set(r.id,{hi:urls.get(r.id),lo:URL.createObjectURL(lo.blob),orig:null,rec:l!==r?r:null,mode:'hi',want:'hi',tk:0});lodTick();
+  }
+}
+const predec=u=>{const im=new Image();im.src=u;return im.decode?im.decode().catch(()=>{}):Promise.resolve()}; // decodifica fora da tela antes de trocar
+async function lodSet(a,d,w){
+  const k=++lodK;d.tk=k;
+  if(w==='orig'){for(const[b,e]of lodS)if(b!==a&&e.mode==='orig'){e.want='hi';lodSet(b,e,'hi')} // só um original por vez na memória
+    d.orig=d.orig||URL.createObjectURL(d.rec.blob)}
+  const u=w==='lo'?d.lo:w==='hi'?d.hi:d.orig;
+  if(w!=='lo')await predec(u);
+  if(d.tk!==k||lodS.get(a)!==d)return;
+  const was=d.mode;d.mode=w;urls.set(a,u);render();
+  if(was==='orig'&&w!=='orig'&&d.orig){const o=d.orig;d.orig=null;setTimeout(()=>URL.revokeObjectURL(o),4000)}
+}
+// o mapa grande está na tela (com folga de 25%)?
+function lodSee(a){
+  const W=innerWidth,H=innerHeight,k=cam.s;
+  for(const i of S.items)if(i.a===a){const r=Math.hypot(i.w,i.h)/2*k,x=cam.x+i.x*k,y=cam.y+i.y*k;if(x+r>-W*.25&&x-r<W*1.25&&y+r>-H*.25&&y-r<H*1.25)return true}
+  return false;
+}
+// a cada quadro da câmera: mapa FORA da tela fica na versão leve (assim, ao chegar nele, nada pesado é desenhado de uma vez);
+// mapa NA tela mantém a qualidade e só desce um degrau se a câmera estiver realmente lenta (menos de ~20 quadros/s)
+function lodMove(){
+  if(!host||!lodS.size)return;const t=performance.now();
+  if(t-lodLast<250){if(t-lodLast>45)lodSlow++;else lodSlow=Math.max(0,lodSlow-1)}else lodSlow=0;lodLast=t;
+  const str=lodSlow>=4;
+  for(const[a,d]of lodS){
+    if(!lodSee(a)){if(d.want!=='lo'){d.want='lo';lodSet(a,d,'lo')}continue}
+    if(str&&d.want!=='lo'&&t-lodCool>800){lodCool=t;const w=d.want==='orig'?'hi':'lo';d.want=w;lodSet(a,d,w)}
+  }
+}
+// com a câmera parada: mapa na tela sobe para o nível que perde no máximo 20% do que a tela mostra; o original só vem depois de ~2,5 s parado e de perto
+function lodTick(dwell){
+  if(!host||!lodS.size)return;const dp=Math.min(devicePixelRatio||1,2);
+  for(const[a,d]of lodS){
+    const cur=urls.get(a);if(cur!==d.hi&&cur!==d.lo&&cur!==d.orig){URL.revokeObjectURL(d.lo);d.orig&&URL.revokeObjectURL(d.orig);lodS.delete(a);continue}
+    if(!lodSee(a)){if(d.want!=='lo'){d.want='lo';lodSet(a,d,'lo')}continue}
+    let need=0;for(const i of S.items)if(i.a===a)need=Math.max(need,Math.max(i.w,i.h)*cam.s*dp);
+    const big=bigM.get(a)||0;let w=2048>=Math.min(need,big)*.8?'lo':'hi';
+    if(w==='hi'&&dwell&&d.rec&&need>=2500)w='orig';
+    if(d.want==='orig'&&w==='hi')w='orig'; // já está no original: mantém enquanto estiver de perto
+    if(w!==d.want){d.want=w;lodSet(a,d,w)}
+  }
 }
 // versão animada reduzida (nível 3): regrava GIF/vídeo num canvas menor, em tempo real, e guarda em cache
 const animP=new Map();let animQ=Promise.resolve(),tick=null;
@@ -608,6 +675,7 @@ async function serve0(a,to,lv,mx,fw){
   let r=await store.get(a);if(!r)return;
   if(lv===3){const l=await mkAnim(r,Math.min(Math.max(+mx||1280,160),8192));r={...r,blob:l.blob,mime:l.mime}}
   else if(lv<2){const l=await mkLite(r,lv?Math.min(Math.max(+mx||1280,160),8192):160);r={...r,blob:l.blob,mime:l.mime}}
+  else if(lv===2)r=await slimOf(r); // original enorme vai reduzido (6144 px) também para quem não está no modo leve
   const buf=new Uint8Array(await r.blob.arrayBuffer()),C=180*1024,n=Math.max(1,Math.ceil(buf.length/C));
   fReg(a,lv,mx,to,buf.length);
   for(let i=0;i<n;i++){
@@ -1530,7 +1598,8 @@ function maskOf(m){ // máscara de transparência (96 px no lado maior), guardad
   if(maskC.has(k))return maskC.get(k);
   let r=null;
   try{
-    const W=m.naturalWidth,H=m.naturalHeight,sc=Math.min(1,96/Math.max(W,H)),w=Math.max(1,Math.round(W*sc)),h=Math.max(1,Math.round(H*sc)),c=document.createElement('canvas');
+    const W=m.naturalWidth,H=m.naturalHeight;if(W*H>12e6){maskC.set(k,null);return null} /* mapa enorme: vale o bloco, sem decodificar tudo de novo */
+    const sc=Math.min(1,96/Math.max(W,H)),w=Math.max(1,Math.round(W*sc)),h=Math.max(1,Math.round(H*sc)),c=document.createElement('canvas');
     c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,w,h);
     const d=x.getImageData(0,0,w,h).data,a=new Uint8Array(w*h);for(let n=0;n<w*h;n++)a[n]=d[n*4+3]>20?1:0;
     r={w,h,a};
@@ -1693,7 +1762,7 @@ async function lib(){
 const dims=(u,m)=>new Promise(ok=>{const e=document.createElement(m.startsWith('video')?'video':'img');e.onload=e.onloadedmetadata=()=>ok({w:e.naturalWidth||e.videoWidth||100,h:e.naturalHeight||e.videoHeight||100});e.onerror=()=>ok({w:100,h:100});e.src=u});
 async function add(r){
   try{store.move&&await store.move(r.id,layerSel||'token')}catch{}
-  const u=urls.get(r.id)||URL.createObjectURL(r.blob);urls.set(r.id,u);
+  const u=urls.get(r.id)||URL.createObjectURL(r.blob);urls.set(r.id,u);slim(r);
   const ly=layerSel||'token',d=await dims(u,r.mime),c=toW(innerWidth/2,innerHeight/2),w=ly==='mapa'?Math.min(d.w,SIZE.mapa):SIZE[ly];
   S.items.push({id:uid(),a:r.id,l:ly,m:r.mime,n:r.name,x:c.x,y:c.y,w,h:w*d.h/d.w,r:0});
   sel=S.items.at(-1).id;render();commit();
@@ -1839,7 +1908,7 @@ function lightCalc(){ // luz: a nuvem bloqueia; só atravessa porta aberta; pare
   return{L,V};
 }
 function fogDraw(){
-  const x=$('#fogc').getContext('2d'),im=x.createImageData(N,N),D=im.data,G=gm();
+  const x=$('#fogc').getContext('2d'),im=x.createImageData(N,N),D=im.data,G=gm();let any=0;
   for(let i=0;i<N*N;i++){
     const v=fogG[i],o=i*4;let r=0,g=0,b=0,a=0;
     if(v&1){if(fogL[i]){if(G){r=255;g=210;b=90;a=40}}else if(!G&&memG[i]){r=70;g=72;b=82;a=150} // lembrado: cinza, o mapa aparece escurecido
@@ -1847,9 +1916,9 @@ function fogDraw(){
     if(G&&(v&16)&&!(v&1)){r=80;g=170;b=255;a=45}
     if(G&&(v&8)){r=140;g=95;b=55;a=210}
     if(G&&(v&2)){if(v&4){r=60;g=200;b=90;a=190}else{r=210;g=70;b=40;a=220}}
-    D[o]=r;D[o+1]=g;D[o+2]=b;D[o+3]=a;
+    D[o]=r;D[o+1]=g;D[o+2]=b;D[o+3]=a;if(a)any=1;
   }
-  x.putImageData(im,0,0);
+  x.putImageData(im,0,0);$('#fogc').style.display=any?'':'none';
 }
 function fogTick(force){
   const now=Date.now();if(!force&&now-fLastT<(lite&&!host?350:80))return;
@@ -1910,18 +1979,18 @@ function hhmm(h){return String(Math.floor(h)).padStart(2,'0')+':'+String(Math.fl
 function clkUI(){const el=$('#clk'),h=curHour();if(h===null||(gm()?S.tm.clkm===0:S.tm.clk===0)){el.hidden=true;return}el.hidden=false;const s=(dayCurve(h)>.5?'🌙 ':'☀️ ')+hhmm(h);if(el.textContent!==s)el.textContent=s}
 function nightDraw(){
   const x=$('#nightc').getContext('2d'),t=S.tm,h=curHour();
-  if(h===null||!(t.dk>0)){x.clearRect(0,0,N,N);nightOut();return}
-  const dc=dayCurve(h),a0=dc*t.dk;if(a0<.01){x.clearRect(0,0,N,N);nightOut();return}
+  if(h===null||!(t.dk>0)){x.clearRect(0,0,N,N);$('#nightc').style.display='none';nightOut();return}
+  const dc=dayCurve(h),a0=dc*t.dk;if(a0<.01){x.clearRect(0,0,N,N);$('#nightc').style.display='none';nightOut();return}
   const m=Math.min(1,Math.max(0,(dc-.3)/.6)),col=[255+(8-255)*m,150+(14-150)*m,70+(48-70)*m],im=x.createImageData(N,N),D=im.data;
   for(let i=0;i<N*N;i++){
     if(fogG[i]&16)continue; // interior não escurece
     const o=i*4,a=a0*(1-nightV[i]/255*.95);D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=Math.round(a*255);
   }
-  x.putImageData(im,0,0);nightOut(col,a0);
+  x.putImageData(im,0,0);$('#nightc').style.display='';nightOut(col,a0);
 }
 function nightOut(col,a){ // fora da grade de 11200 px o véu usa a mesma cor e escuridão, para a noite valer no mapa inteiro
   const c=col&&a>.01?'rgba('+col.map(Math.round).join(',')+','+a.toFixed(3)+')':'transparent';
-  for(const id of['ns1','ns2','ns3','ns4'])$('#'+id).style.background=c;
+  for(const id of['ns1','ns2','ns3','ns4']){const e=$('#'+id);e.style.background=c;e.style.display=c==='transparent'?'none':''}
 }
 function openTm(){const t=S.tm||{h:12,dk:.8,sp:0,clk:1},h=curHour();$('#tmh').value=h===null?t.h:h;$('#tmd').value=Math.round((t.dk||0)*100);$('#tms').value=String(t.sp||0);$('#tmk').checked=t.clk!==0;$('#tmkm').checked=t.clkm!==0;$('#tmc').textContent=hhmm(+$('#tmh').value);$('#tm').hidden=false}
 function tmSet(){
