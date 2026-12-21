@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .it{position:absolute;user-select:none;touch-action:none}
 .it>.m{width:100%;height:100%;object-fit:fill;display:block;-webkit-user-drag:none;pointer-events:none}
 .it.ld{background:#3a3028;outline:1px dashed var(--ln)}
-.it.sel>.m{filter:drop-shadow(0 0 1px var(--br)) drop-shadow(0 0 1px var(--br)) drop-shadow(0 0 3px var(--br))}
+.it.sel{outline:calc(2px / var(--zs,1)) solid var(--br)}
 #L-mapa .it.sel>.m,#L-mapa .it.gm>.m{filter:none}#L-mapa .it.sel{outline:calc(3px / var(--zs,1)) solid var(--br)}#L-mapa .it.gm{outline:calc(2px / var(--zs,1)) solid #6cf}
 .it.hd{opacity:.4}.it.hd::before{content:'👻';position:absolute;right:2px;top:2px;font-size:13px;z-index:3;pointer-events:none}
 .hud{position:absolute;left:0;right:0;top:100%;text-align:center}
@@ -111,7 +111,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fmt.on{border-color:var(--br)}.fmt img,.fmt video{width:100%;height:68px;object-fit:contain;display:block;pointer-events:none}
 .fmt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}.pg2{height:68px;display:grid;place-items:center;opacity:.6}
 .fmt .x{position:absolute;top:2px;right:2px;border:0;background:#000a;color:var(--tx);border-radius:5px;padding:1px 5px;cursor:pointer}
-.it.gm>.m{filter:drop-shadow(0 0 2px #6cf) drop-shadow(0 0 2px #6cf)}
+.it.gm{outline:calc(2px / var(--zs,1)) solid #6cf}
 .lvp{width:100%;max-height:190px;background:#000;border-radius:6px;object-fit:contain}
 #clk{position:fixed;z-index:4;left:10px;top:max(56px,calc(env(safe-area-inset-top) + 46px));background:#000a;border:1px solid var(--ln);border-radius:8px;padding:3px 9px;font-size:13px}
 #tm{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
@@ -128,7 +128,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="layer" id="L-mapa"></div><div id="grid"></div>
   <svg id="dr" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg><svg id="dm" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg><svg id="dp" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg>
   <div class="layer" id="L-prop"></div><div class="layer" id="L-tp"></div><div class="layer" id="L-montaria"></div><canvas id="nightc" width="160" height="160" style="position:absolute;left:-5600px;top:-5600px;width:11200px;height:11200px;pointer-events:none"></canvas><!-- fora dessa grade, quatro faixas gigantes continuam o véu da noite pelo mapa inteiro -->
-<div id="ns1" style="position:absolute;left:-400000px;top:-400000px;width:800000px;height:394400px;pointer-events:none"></div><div id="ns2" style="position:absolute;left:-400000px;top:5600px;width:800000px;height:394400px;pointer-events:none"></div><div id="ns3" style="position:absolute;left:-400000px;top:-5600px;width:394400px;height:11200px;pointer-events:none"></div><div id="ns4" style="position:absolute;left:5600px;top:-5600px;width:394400px;height:11200px;pointer-events:none"></div>
+<div id="ns1" style="position:absolute;left:-5600px;top:-11600px;width:11200px;height:5600px;pointer-events:none"></div><div id="ns2" style="position:absolute;left:-5600px;top:5600px;width:11200px;height:5600px;pointer-events:none"></div><div id="ns3" style="position:absolute;left:-11600px;top:-5600px;width:5600px;height:11200px;pointer-events:none"></div><div id="ns4" style="position:absolute;left:5600px;top:-5600px;width:5600px;height:11200px;pointer-events:none"></div>
   <div class="layer" id="L-token"></div><div class="layer" id="L-nota"></div>
   <div id="cpin" hidden style="position:absolute;font-size:34px;line-height:1;pointer-events:none;z-index:9;transform-origin:50% 100%">📍</div>
   <canvas id="fogc" width="160" height="160" style="position:absolute;left:-5600px;top:-5600px;width:11200px;height:11200px;pointer-events:none"></canvas>
@@ -163,9 +163,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="dt" hidden><input type="color" id="dcol" value="#e0b020"><select id="dw"><option value="3">Fino</option><option value="6" selected>Médio</option><option value="12">Grosso</option></select><button id="dpen" class="on">✏️</button><button id="der">🧽</button><button id="dcl" class="ho">🗑</button><button id="dx">✕</button></div>
 <div id="lp" hidden><div class="pn"><header><button class="sq" id="lx" aria-label="Fechar">✕</button><h2>Modo leve</h2></header>
 <button class="mb" id="lton"></button>
-<div class="fl" style="margin-top:12px"><label>Qualidade das imagens<select id="limg"><option value="854">480p</option><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">2K</option><option value="3840">4K</option><option value="0">Tamanho original</option></select></label>
+<div class="fl" id="liteOpts" style="margin-top:12px"><label>Qualidade das imagens<select id="limg"><option value="854">480p</option><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">2K</option><option value="3840">4K</option><option value="0">Tamanho original</option></select></label>
 <label>GIFs e vídeos<select id="lanim"><option value="play">Animar em qualidade reduzida</option><option value="full">Animar no tamanho original</option><option value="stop">Não renderizar (parados, 1 quadro)</option></select></label></div>
-<p class="hint">Vale enquanto o modo leve estiver ligado. O PC do mestre reduz as imagens; GIFs e vídeos continuam rodando, mas reduzidos para a mesma qualidade escolhida acima (o mestre converte uma vez, o que leva alguns segundos, e a imagem parada aparece enquanto isso). Escolha &quot;Não renderizar&quot; para deixá-los parados.</p></div></div>
+<p class="hint" id="liteHint">Vale enquanto o modo leve estiver ligado. O PC do mestre reduz as imagens; GIFs e vídeos continuam rodando, mas reduzidos para a mesma qualidade escolhida acima (o mestre converte uma vez, o que leva alguns segundos, e a imagem parada aparece enquanto isso). Escolha &quot;Não renderizar&quot; para deixá-los parados.</p></div></div>
 <div id="hc" hidden><div class="pn"><header><button class="sq" id="hcx" aria-label="Fechar">✕</button><h2 id="hct">Contrato</h2></header>
 <p id="hcp" class="hcs"></p><div id="hcb"></div>
 <div class="fl" style="margin-top:10px"><label>Quanto da sua internet doar: <b id="hcv">30%</b><input type="range" id="hcr" min="10" max="90" step="5" value="30"></label>
@@ -242,7 +242,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div id="pop" hidden><div class="pn">
   <header><button class="sq" id="px" aria-label="Fechar">✕</button><button class="sq" id="pb" hidden aria-label="Voltar">‹</button><h2 id="pt">Menu</h2></header>
-  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="tm" id="mtm" style="margin-top:8px">🌙 Horário do dia</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><button class="mb" data-v="scn" id="mscn" style="margin-top:8px">🎬 Cenas</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
+  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="tm" id="mtm" style="margin-top:8px">🌙 Horário do dia</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><button class="mb" data-v="scn" id="mscn" style="margin-top:8px">🎬 Cenas</button><button class="mb" id="mlite" style="margin-top:8px">⚡ Modo leve</button><button class="mb" id="mlitePreset" style="margin-top:8px">⚙️ Preset do modo leve</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
   <section id="v-perm" hidden>
     <label class="ck"><input type="checkbox" data-p="mv"> Jogadores movem tokens e montarias</label>
     <label class="ck"><input type="checkbox" data-p="dr"> Jogadores desenham no mapa</label>
@@ -336,10 +336,12 @@ const canDraw=()=>gm()||P().dr===1;
 const db=new Promise((ok,er)=>{const r=indexedDB.open('vtt',1);r.onupgradeneeded=()=>{r.result.createObjectStore('assets',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)});
 const tx=async(s,m,f)=>{const d=await db;return new Promise((ok,er)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>er(t.error)})};
 
-let ownerSel='',S={items:[]}, cam={x:innerWidth/2,y:innerHeight/2,s:1}, sel=null, layerSel='token', typeSel='', lite=false, myId=null, rosterL=[], dm=false, dtool='pen', cur=null, fm=false, fPaint=false, fLast=null, ftool='c', fogD='', fSig='', fLastT=0, rm=false, rs=null, follow=false, share=false, dsg='', cfg=JSON.parse(localStorage.vttCfg||'null')||{img:1280,anim:'play'};
+let ownerSel='',S={items:[]}, cam={x:innerWidth/2,y:innerHeight/2,s:1}, sel=null, layerSel='token', typeSel='', lite=false, litePresetOnly=false, myId=null, rosterL=[], dm=false, dtool='pen', cur=null, fm=false, fPaint=false, fLast=null, ftool='c', fogD='', fSig='', fLastT=0, rm=false, rs=null, follow=false, share=false, dsg='', cfg=JSON.parse(localStorage.vttCfg||'null')||{img:1280,anim:'play'};
 let SCN={cur:'s1',def:'s1',list:[{id:'s1',n:'Cena 1'}]},SD={},camS={},BG=false,mySc=null; // cenas: SD guarda o estado de cada cena; S é a cena que este aparelho mostra
 const BGT=new Set(['mv','upd','dr','de','dc','fg','sc','ms','au','lk']); // pedidos de jogadores que podem ser de uma cena que o mestre não está vendo
 if(cfg.anim==='near')cfg.anim='play';else if(cfg.anim==='all')cfg.anim='full';
+const validLiteCfg=p=>p&&[480,720,1080,1440,2160,0].includes(+p.img)&&['play','full','stop'].includes(p.anim)?{img:+p.img,anim:p.anim}:null;
+function applyLitePreset(p){const v=validLiteCfg(p);if(!v)return false;const changed=JSON.stringify(cfg)!==JSON.stringify(v);cfg=v;localStorage.vttCfg=JSON.stringify(cfg);if(changed&&!host&&lite){dropLv();render();manage()}return true;}
 const live=new Map(),lvConn=new Map(); // transmissões ao vivo: do mestre (live) e recebidas pelo jogador (lvConn)
 const hlp=new Map(),myHelp={on:false,pct:30,cap:0,sig:''};let srvN=0,strainAt=0,hcSeen=0,hcNet=null,hcJobs=0,hcCtx=null;const TPE=['🚪','🌀','🕳️','⛩️','🏰','🪜','🌌','🔮','🛕','🪞'];let tpk=0,tpA=null,tpXd=null,tpXo=null,tpR=null,tpHl=null; // ajuda comunitária
 const els=new Map(), urls=new Map(), asked=new Set(), parts=new Map(), kinds=new Map(), liteC=new Map(), lvls=new Map(), tgt=new Map(), fly=new Set(), seen=new Map(), prog=new Map();
@@ -445,9 +447,9 @@ if(host){const sc=await store.load();if(sc){
   }else{S=sc.S;cam=sc.cam} // arquivo antigo: uma cena só
 }}
 if(host){
-  SD[SCN.cur]=S;S.cm=S.cm||[];
+  SD[SCN.cur]=S;S.cm=S.cm||[];S.litePreset=validLiteCfg(S.litePreset)||{...cfg};
   for(const s of SCN.list){const o=SD[s.id]=SD[s.id]||{items:[]};
-    o.items=(o.items||[]).filter(i=>!i.lv);centerTok(o.items);o.hc=null;o.sn=s.n;o.perm=S.perm;o.cm=S.cm; // transmissões não sobrevivem ao fechar a mesa; permissões e co-mestres valem para a mesa toda
+    o.items=(o.items||[]).filter(i=>!i.lv);centerTok(o.items);o.hc=null;o.sn=s.n;o.perm=S.perm;o.cm=S.cm;o.litePreset=S.litePreset; // transmissões não sobrevivem ao fechar a mesa; permissões e co-mestres valem para a mesa toda
     if(o.au)o.au.l.forEach(e=>{if(e.st==='p')e.st='s'}); // ao abrir a mesa nada começa a tocar sozinho
   }
 }else{
@@ -472,7 +474,7 @@ const commit=()=>{if(S.au)S.au.now=Date.now();if(host&&centerTok(S.items))render
 const sendSt=id=>SD[id]&&send({t:'state',sc:id,state:SD[id]});
 function shareSync(){ // permissões, co-mestres e ajuda comunitária valem para todas as cenas
   if(!host||BG)return;
-  for(const[id,o]of Object.entries(SD)){if(o===S)continue;if(o.perm!==S.perm||o.cm!==S.cm||o.hc!==S.hc){o.perm=S.perm;o.cm=S.cm;o.hc=S.hc;sendSt(id)}}
+  for(const[id,o]of Object.entries(SD)){if(o===S)continue;if(o.perm!==S.perm||o.cm!==S.cm||o.hc!==S.hc||JSON.stringify(o.litePreset)!==JSON.stringify(S.litePreset)){o.perm=S.perm;o.cm=S.cm;o.hc=S.hc;o.litePreset=S.litePreset;sendSt(id)}}
 }
 // roda fn "dentro" de outra cena (pedido de um jogador que está nela) sem mexer na tela do mestre
 function bgRun(id,fn){const ps=S,pf=fogG,pc=SCN.cur;S=SD[id];SCN.cur=id;BG=true;fogG=fogDec((S.fog&&S.fog.d)||'');try{return fn()}finally{S=ps;fogG=pf;SCN.cur=pc;BG=false}}
@@ -519,18 +521,28 @@ function render(){
 // grid infinito: o #grid só cobre a área visível (mais uma folga) e acompanha a câmera, sempre alinhado aos múltiplos de 70
 const gridUpd=()=>{const g=$('#grid').style,G=70,s=cam.s;g.display=G*s<7?'none':'';g.left=Math.floor(-cam.x/s/G)*G-G+'px';g.top=Math.floor(-cam.y/s/G)*G-G+'px';g.width=Math.ceil(innerWidth/s/G)*G+3*G+'px';g.height=Math.ceil(innerHeight/s/G)*G+3*G+'px'};
 let camQ=0,camT=0,lodT=0,dwT=0,lodK=0,lodSlow=0,lodLast=0,lodCool=0;const bigM=new Map(),lodS=new Map(); // lodS: id -> {hi,lo,mode} (versões do mapa para o mestre)
+let zoomBusy=false,zoomIdleT=0;
 const flushCam=()=>{camQ=0;lodMove();const w=$('#world');w.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;w.style.setProperty('--zs',cam.s);w.style.willChange='transform';clearTimeout(camT);camT=setTimeout(()=>{w.style.willChange=''},220);clearTimeout(lodT);lodT=setTimeout(()=>lodTick(),600);clearTimeout(dwT);dwT=setTimeout(()=>lodTick(true),2500);gridUpd();if(rs||rem.size)drawRuler();callPin();zmUI()};
 const applyCam=()=>{if(!camQ)camQ=requestAnimationFrame(flushCam)}; // vários eventos de roda/arrasto no mesmo quadro viram uma só atualização
 addEventListener('resize',gridUpd);gridUpd();
 const toW=(cx,cy)=>({x:(cx-cam.x)/cam.s,y:(cy-cam.y)/cam.s});
-function zoomAt(cx,cy,s){s=Math.min(200,Math.max(.002,s)); /* sem limite prático: de 0,2% a 20000% */const w=toW(cx,cy);cam.s=s;cam.x=cx-w.x*s;cam.y=cy-w.y*s;applyCam()}
+function zoomMax(){
+  let cap=4,known=false;
+  for(const i of S.items){
+    if(i.l!=='mapa'||i.lv||!i.a||!i.w||!i.h)continue;
+    const px=bigM.get(i.a);if(!px)continue;
+    known=true;cap=Math.max(cap,px/Math.max(i.w,i.h));
+  }
+  return Math.min(20,Math.max(2,known?cap:4));
+}
+function zoomAt(cx,cy,s){s=Math.min(zoomMax(),Math.max(.002,s));const w=toW(cx,cy);cam.s=s;cam.x=cx-w.x*s;cam.y=cy-w.y*s;zoomBusy=true;clearTimeout(zoomIdleT);zoomIdleT=setTimeout(()=>{zoomBusy=false;fogTick(true)},180);applyCam()}
 
 // ---------- arquivos: host lê do aparelho, jogadores pedem ao host ----------
 async function want(a){
   if(!host&&lite)return;
   if(asked.has(a))return;asked.add(a);
   if(host){let r=await store.get(a).catch(()=>null);if(!r){idx=null;r=await store.get(a).catch(()=>null)} // não achou: relê a pasta e tenta de novo
-    if(r){urls.set(a,URL.createObjectURL(r.blob));render();slim(r)}else{prog.set(a,'não encontrado ('+a.slice(0,6)+')');pgUpd(a)}}
+    if(r){let shown=r;if(lite){const max=Math.max(160,+cfg.img||1280);if(cfg.anim==='full'&&/^video\//.test(r.mime))shown=r;else if(cfg.anim==='play'&&(r.mime==='image/gif'||/^video\//.test(r.mime)))shown=await mkAnim(r,max);else shown=await mkLite(r,max)}urls.set(a,URL.createObjectURL(shown.blob));render();if(!lite)slim(r)}else{prog.set(a,'não encontrado ('+a.slice(0,6)+')');pgUpd(a)}}
   else{const K=a+'|2',ask=f=>p2pWait.then(()=>send({t:'need',a,lv:2,ws:f}));ask(0);
     const w=n=>setTimeout(()=>{if(urls.has(a)||!asked.has(a)||n>10)return;if(Date.now()-(rx.get(K)||0)>10000){parts.delete(K);ask(1)}w(n+1)},12000);w(0)} // se parar, pede de novo pelo servidor
 }
@@ -1463,9 +1475,9 @@ function connect(){
       else if(k==='fp'){if(!host&&m.d.go)fpGo(m.d)}
       else if(k==='rl'){if(host){if(m.from&&m.d.to)send({t:'sig',to:m.d.to,d:{k:'rl',f:m.from,p:m.d.p}})}else if(m.d.f){const p=m.d.p||{};if(p.k==='lv')lvSig({d:p,from:m.d.f});else if(p.k==='fp')fpSig(m.d.f,p)}}
       else if(host)onSig(m);else if(pc)(m.d.s?pc.setRemoteDescription(m.d.s):pc.addIceCandidate(m.d.c)).catch(()=>{})}
-    if(m.t==='joined'){myId=m.id;memG=new Uint8Array(N*N);memD='';send({t:'memq'});mySc=m.sc===undefined?null:m.sc;startP2P();if(m.state)S=m.state;callCheck();if(myHelp.on)hcSend();hcCheck();setSt(m.hostOn?'Conectado à sala '+ROOM:'Anfitrião offline');render();audSync()}
+    if(m.t==='joined'){myId=m.id;memG=new Uint8Array(N*N);memD='';send({t:'memq'});mySc=m.sc===undefined?null:m.sc;startP2P();if(m.state){S=m.state;if(!host)applyLitePreset(S.litePreset)}callCheck();if(myHelp.on)hcSend();hcCheck();setSt(m.hostOn?'Conectado à sala '+ROOM:'Anfitrião offline');render();audSync()}
     if(m.t==='host-status'&&!host){if(m.on)startP2P();setSt(m.on?'Conectado à sala '+ROOM:'Anfitrião offline');asked.clear();aReq.clear();fly.clear();queue=[];render()}
-    if(m.t==='state'&&!host){if(m.sc!==undefined)mySc=m.sc;S=m.state||{items:[]};if(m.go){enterScene();memG=new Uint8Array(N*N);memD='';fSig='';send({t:'memq'})}callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
+    if(m.t==='state'&&!host){if(m.sc!==undefined)mySc=m.sc;S=m.state||{items:[]};applyLitePreset(S.litePreset);if(m.go){enterScene();memG=new Uint8Array(N*N);memD='';fSig='';send({t:'memq'})}callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
     if(m.t==='mv'){const i=S.items.find(i=>i.id===m.id);
       if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||(m.xs&&xsOk(m))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))))){if(host&&!m.end&&!dragFrom.has(i.id))dragFrom.set(i.id,{x:i.x,y:i.y});
         const sx0=m.end?(dragFrom.get(i.id)||{x:i.x,y:i.y}):null;if(m.end)dragFrom.delete(i.id);
@@ -1780,9 +1792,9 @@ $('#inv').onclick=async()=>{
 };
 
 function setLite(v,auto){
-  if(lite===v)return;lite=v;localStorage.vttLite=v?1:0;if(v&&myHelp.on)hcRevoke(true);
+  if(lite===v)return;lite=v;localStorage.vttLite=v?1:0;if(v&&myHelp.on)hcRevoke(true);$('#liteOpts').hidden=host&&!v;$('#liteHint').hidden=host&&!v;
   lvls.forEach(L=>L.forEach(x=>x&&URL.revokeObjectURL(x.u)));urls.forEach(u=>URL.revokeObjectURL(u));lvls.clear();tgt.clear();fly.clear();seen.clear();queue=[];urls.clear();kinds.clear();asked.clear();parts.clear();aRst();
-  $('#lt').textContent=v?'⚡ Leve: ligado':'⚡ Leve';render();if(v)manage();
+  $('#lt').textContent=v?'⚡ Leve: ligado':'⚡ Leve';render();if(v&&!host)manage();
   if(auto)toast('Modo leve ativado: o PC do mestre envia versões mais leves.');
 }
 function watchFps(){
@@ -1793,14 +1805,16 @@ function watchFps(){
     requestAnimationFrame(f)};
   requestAnimationFrame(f);
 }
-if(host)$('#lt').hidden=true;
-else{
+{
   const c=navigator.connection||{};
-  const weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||c.saveData||/^(slow-)?2g$/.test(c.effectiveType||'');
-  lite=localStorage.vttLite==='1'||(localStorage.vttLite!=='0'&&!!weak);
+  if(!host){
+    const weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||c.saveData||/^(slow-)?2g$/.test(c.effectiveType||'');
+    lite=localStorage.vttLite==='1'||(localStorage.vttLite!=='0'&&!!weak);
+  }else lite=localStorage.vttLite==='1';
+  $('#lt').hidden=host;$('#mlite').hidden=!host;$('#mlitePreset').hidden=!host;$('#liteOpts').hidden=host&&!lite&&!litePresetOnly;$('#liteHint').hidden=host&&!lite&&!litePresetOnly;
   $('#lt').textContent=lite?'⚡ Leve: ligado':'⚡ Leve';
   $('#lt').onclick=openLite;
-  watchFps();setInterval(()=>lite&&manage(),500);
+  if(!host){watchFps();setInterval(()=>lite&&manage(),500)}
 }
 // ---------- progresso, recarregar, permissões, desenho, envio de jogadores ----------
 const pgT=a=>{const p=prog.get(a);return typeof p==='number'?Math.round(p*100)+'%':p||(host?'lendo…':'aguardando…')};
@@ -1820,10 +1834,10 @@ function permUI(){
 $('#v-perm').onchange=e=>{const k=e.target.dataset.p;if(k&&host){S.perm={...P(),[k]:e.target.checked?1:0};commit()}};
 $('#plist').onclick=e=>{const id=e.target.dataset.id;if(!id||!host)return;const c=S.cm||[];S.cm=c.includes(id)?c.filter(x=>x!==id):[...c,id];commit();render()};
 // modo leve: configurações
-function openLite(){$('#lton').textContent=lite?'⚡ Desligar modo leve':'⚡ Ligar modo leve';$('#limg').value=String(cfg.img);$('#lanim').value=cfg.anim;$('#lp').hidden=false}
-$('#lx').onclick=()=>$('#lp').hidden=true;$('#lp').onclick=e=>{if(e.target.id==='lp')$('#lp').hidden=true};
+function openLite(presetOnly=false){litePresetOnly=!!presetOnly;const p=host?(validLiteCfg(S.litePreset)||cfg):cfg;$('#lp h2').textContent=host?(presetOnly?'Preset do modo leve':'Modo leve'):'Modo leve';$('#lton').hidden=host&&presetOnly;$('#lton').textContent=host?(lite?'⚡ Desligar modo leve para mim':'⚡ Ligar modo leve para mim'):(lite?'⚡ Desligar modo leve':'⚡ Ligar modo leve');$('#liteOpts').hidden=host&&!lite&&!presetOnly;$('#liteHint').hidden=host&&!lite&&!presetOnly;$('#limg').value=String(p.img);$('#lanim').value=p.anim;$('#lp').hidden=false}
+$('#lx').onclick=()=>$('#lp').hidden=true;$('#lp').onclick=e=>{if(e.target.id==='lp')$('#lp').hidden=true};$('#mlite').onclick=()=>openLite(false);$('#mlitePreset').onclick=()=>openLite(true);
 $('#lton').onclick=()=>{setLite(!lite,false);openLite()};
-$('#lp').onchange=e=>{if(e.target.id!=='limg'&&e.target.id!=='lanim')return;cfg={img:+$('#limg').value,anim:$('#lanim').value};localStorage.vttCfg=JSON.stringify(cfg);if(lite&&!host){dropLv();render();manage()}};
+$('#lp').onchange=e=>{if(e.target.id!=='limg'&&e.target.id!=='lanim')return;const v={img:+$('#limg').value,anim:$('#lanim').value};if(host){S.litePreset=v;cfg=v;localStorage.vttCfg=JSON.stringify(cfg);commit();if(lite){dropLv();render()}toast('Preset do modo leve salvo para os jogadores.')}else{cfg=v;localStorage.vttCfg=JSON.stringify(cfg);if(lite){dropLv();render();manage()}}};
 // desenho
 const pathH=s=>{let d='';for(let k=0;k<s.p.length;k+=2)d+=(k?'L':'M')+s.p[k]+' '+s.p[k+1];return `<path d="${d}" stroke="${/^#[0-9a-f]{6}$/i.test(s.c)?s.c:'#fff'}" stroke-width="${+s.w||4}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`};
 function drawAll(){$('#dr').innerHTML=(S.draw||[]).map(pathH).join('')}
@@ -1921,6 +1935,7 @@ function fogDraw(){
   x.putImageData(im,0,0);$('#fogc').style.display=any?'':'none';
 }
 function fogTick(force){
+  if(!force&&zoomBusy)return;
   const now=Date.now();if(!force&&now-fLastT<(lite&&!host?350:80))return;
   const d=(S.fog&&S.fog.d)||'',t=S.tm,hb=t&&t.dk>0?Math.floor((curHour()||0)*12):'',
     lights=S.items.filter(i=>i.l==='token'&&i.lt).map(i=>[i.id,i.x|0,i.y|0,i.r|0,i.lt,i.lr,i.la,i.ow].join(':')).join('|'),
