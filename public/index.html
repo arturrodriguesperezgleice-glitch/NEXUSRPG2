@@ -245,6 +245,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="tm" id="mtm" style="margin-top:8px">🌙 Horário do dia</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><button class="mb" data-v="scn" id="mscn" style="margin-top:8px">🎬 Cenas</button><button class="mb" id="mlite" style="margin-top:8px">⚡ Modo leve</button><button class="mb" id="mlitePreset" style="margin-top:8px">⚙️ Preset do modo leve</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
   <section id="v-perm" hidden>
     <label class="ck"><input type="checkbox" data-p="mv"> Jogadores movem tokens e montarias</label>
+    <label class="ck"><input type="checkbox" data-p="mg"> Jogadores movem imagens e grupos</label>
     <label class="ck"><input type="checkbox" data-p="dr"> Jogadores desenham no mapa</label>
     <label class="ck"><input type="checkbox" data-p="up"> Jogadores enviam imagens, GIFs e vídeos</label>
     <label class="ck"><input type="checkbox" data-p="au"> Jogadores colocam músicas e efeitos sonoros</label>
@@ -328,8 +329,8 @@ const host=roleChoice.host, HOST_PASS=roleChoice.pass, EMAIL=roleChoice.email;
 let ROOM=host?(localStorage['vttRoom']||=rnd(6)):roleChoice.room, KEY=host?(localStorage['vttKey']||=rnd(16)):'';
 let NAME=roleChoice.name,PH=null; // PH: verificador da senha do host (hash), guardado no HD junto da sala
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const P=()=>S.perm||{mv:1,dr:0,up:0,au:0,cv:0,lk:0}, cmOf=id=>(S.cm||[]).includes(id), gm=()=>host||cmOf(myId), okP=k=>host||cmOf(myId)||P()[k]===1;
-const mine=i=>gm()||(!i.lv&&P().mv!==0&&(i.l==='token'||i.l==='montaria'));
+const P=()=>S.perm||{mv:1,mg:0,dr:0,up:0,au:0,cv:0,lk:0}, cmOf=id=>(S.cm||[]).includes(id), gm=()=>host||cmOf(myId), okP=k=>host||cmOf(myId)||P()[k]===1;
+const mine=i=>gm()||(!i.lv&&((i.l==='token'||i.l==='montaria')?P().mv!==0:(i.l!=='mapa'&&P().mg===1)));
 const canDraw=()=>gm()||P().dr===1;
 
 // ---------- armazenamento local (IndexedDB do aparelho do host) ----------
@@ -1479,7 +1480,7 @@ function connect(){
     if(m.t==='host-status'&&!host){if(m.on)startP2P();setSt(m.on?'Conectado à sala '+ROOM:'Anfitrião offline');asked.clear();aReq.clear();fly.clear();queue=[];render()}
     if(m.t==='state'&&!host){if(m.sc!==undefined)mySc=m.sc;S=m.state||{items:[]};applyLitePreset(S.litePreset);if(m.go){enterScene();memG=new Uint8Array(N*N);memD='';fSig='';send({t:'memq'})}callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
     if(m.t==='mv'){const i=S.items.find(i=>i.id===m.id);
-      if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||(m.xs&&xsOk(m))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))))){if(host&&!m.end&&!dragFrom.has(i.id))dragFrom.set(i.id,{x:i.x,y:i.y});
+      if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||(m.xs&&xsOk(m))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||((i.l==='token'||i.l==='montaria')?P().mv!==0:(i.l!=='mapa'&&P().mg===1)))))){if(host&&!m.end&&!dragFrom.has(i.id))dragFrom.set(i.id,{x:i.x,y:i.y});
         const sx0=m.end?(dragFrom.get(i.id)||{x:i.x,y:i.y}):null;if(m.end)dragFrom.delete(i.id);
         i.x=m.x;i.y=m.y;if(host&&m.xs&&m.end&&tpXs(i,m.xs,m.from))return;
         if(m.end&&isTok(i)){if(m.fr)i.fr=1;else delete i.fr}
