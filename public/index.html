@@ -1876,11 +1876,11 @@ function upRow(name,box){
   return{set:p=>{i.style.width=Math.round(p*100)+'%'},done:()=>{i.style.width='100%';setTimeout(()=>r.remove(),1200)}};
 }
 // jogador/co-mestre envia arquivo ao host (que guarda na pasta dele)
-async function sendUp(f,cb,pos,aud){
+async function sendUp(f,cb,pos,aud,layer){
   if(f.size>25e6)return toast('Arquivo grande demais (máx. 25 MB)');
   const buf=new Uint8Array(await f.arrayBuffer()),C=180*1024,n=Math.max(1,Math.ceil(buf.length/C)),up=uid(),c0=pos||toW(innerWidth/2,innerHeight/2); // onde o jogador está olhando (ou onde soltou o arquivo)
   for(let i=0;i<n;i++){
-    const h=new TextEncoder().encode(JSON.stringify({up,i,n,name:f.name,mime:f.type||guessM(f.name),aud:aud||undefined,l:layerSel||'token',x:Math.round(c0.x),y:Math.round(c0.y)})),p=buf.subarray(i*C,(i+1)*C),o=new Uint8Array(4+h.length+p.length);
+    const h=new TextEncoder().encode(JSON.stringify({up,i,n,name:f.name,mime:f.type||guessM(f.name),aud:aud||undefined,l:layer||layerSel||'token',x:Math.round(c0.x),y:Math.round(c0.y)})),p=buf.subarray(i*C,(i+1)*C),o=new Uint8Array(4+h.length+p.length);
     new DataView(o.buffer).setUint32(0,h.length);o.set(h,4);o.set(p,4+h.length);
     const t=pdc&&pdc.readyState==='open'?pdc:ws;while(t.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,50));t.send(o);cb&&cb((i+1)/n);
   }
@@ -2392,6 +2392,21 @@ vp.addEventListener('drop',async e=>{
   e.preventDefault();if(!(gm()||P().up===1))return;const w=toW(e.clientX,e.clientY);
   for(const f of e.dataTransfer.files){if(!/^(image|video)\//.test(f.type))continue;
     if(host)await hostPlace(f,layerSel||'token',w);else await sendUp(f,null,w)}
+});
+function pasteLayer(){
+  const labels=LAYERS.map(([k,n])=>k+' = '+n).join(', '),v=prompt('Onde deseja colocar a imagem colada?\nDigite uma opção: '+labels,'token');
+  if(v===null)return null;const q=v.trim().toLowerCase(),hit=LAYERS.find(([k,n])=>k===q||n.toLowerCase()===q);
+  if(!hit){toast('Camada inválida. Use: '+LAYERS.map(x=>x[0]).join(', '));return null}return hit[0];
+}
+document.addEventListener('paste',async e=>{
+  if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+  if(!(gm()||P().up===1))return;
+  const items=[...(e.clipboardData?.items||[])],it=items.find(x=>x.kind==='file'&&/^(image|video)\//.test(x.type));
+  if(!it)return;const raw=it.getAsFile();if(!raw)return;e.preventDefault();
+  const ly=pasteLayer();if(!ly)return;
+  const ext=(raw.type.split('/')[1]||'png').replace(/[^a-z0-9]+/gi,'')||'png',name='imagem-colada-'+Date.now()+'.'+ext;
+  const f=new File([raw],name,{type:raw.type||'image/png'}),w=toW(innerWidth/2,innerHeight/2),u=upRow(name);
+  try{if(host)await hostPlace(f,ly,w);else await sendUp(f,u.set,w,null,ly);toast('Imagem colada na camada '+LAYERS.find(x=>x[0]===ly)[1]+'.')}finally{u.done()}
 });
 // ---------- janela do token: aba Ficha (nome, classe, origem, descrição), editável e salva no próprio token ----------
 function swTab(t){
