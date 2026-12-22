@@ -26,7 +26,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dots{position:absolute;right:-9px;top:-3px;display:flex;flex-direction:column;gap:3px}
 .dots em{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;font:700 9px sans-serif;font-style:normal;color:#fff;border:1px solid #0008}
 #rost{position:fixed;z-index:4;right:10px;bottom:max(10px,env(safe-area-inset-bottom));min-width:110px;padding:6px 10px;border-radius:10px;background:#0006;backdrop-filter:blur(4px);font-size:12px;line-height:1.5;pointer-events:none}
-#rost .off{opacity:.45}
+#rost .off{opacity:.45}.rostName{display:inline-block;border-left:3px solid var(--pc,var(--br));padding:1px 5px 1px 6px;margin:1px 0;border-radius:3px;background:#14100dcc;color:var(--tx);text-shadow:0 1px 2px #000,0 0 2px #000}
+#L-token .it.sel,#L-token .it.gm{outline:none}#L-token .it.sel>.m{filter:drop-shadow(0 0 1px var(--selc,var(--br))) drop-shadow(0 0 3px var(--selc,var(--br)))}
+.mvlabel{position:absolute;left:50%;top:-21px;transform:translateX(-50%);z-index:8;pointer-events:none;white-space:nowrap;padding:2px 6px;border-radius:4px;background:#14100de8;border:1px solid var(--mc,var(--br));color:var(--tx);font:700 11px/1.2 system-ui,sans-serif;text-shadow:0 1px 2px #000}
 #sw,#lp,#hc,#fv{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
 #sw .pn,#lp .pn,#hc .pn,#fv .pn{height:auto;width:min(380px,92%);border:1px solid var(--ln);border-radius:12px}
 #hc .pn{max-height:92vh;width:min(460px,94%)}#hcb{font-size:13px;line-height:1.5}#hcb ol{margin:6px 0;padding-left:20px}#hcb li{margin:6px 0}.hcs{font-style:italic;margin:0 0 8px;color:var(--br)}
@@ -127,8 +129,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="vp"><div id="world">
   <div class="layer" id="L-mapa"></div><div id="grid"></div>
   <svg id="dr" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg><svg id="dm" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg><svg id="dp" width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg>
-  <div class="layer" id="L-prop"></div><div class="layer" id="L-tp"></div><div class="layer" id="L-montaria"></div><canvas id="nightc" width="160" height="160" style="position:absolute;left:-5600px;top:-5600px;width:11200px;height:11200px;pointer-events:none"></canvas><!-- fora dessa grade, quatro faixas gigantes continuam o véu da noite pelo mapa inteiro -->
-<div id="ns1" style="position:absolute;left:-5600px;top:-11600px;width:11200px;height:5600px;pointer-events:none"></div><div id="ns2" style="position:absolute;left:-5600px;top:5600px;width:11200px;height:5600px;pointer-events:none"></div><div id="ns3" style="position:absolute;left:-11600px;top:-5600px;width:5600px;height:11200px;pointer-events:none"></div><div id="ns4" style="position:absolute;left:5600px;top:-5600px;width:5600px;height:11200px;pointer-events:none"></div>
+  <div class="layer" id="L-prop"></div><div class="layer" id="L-tp"></div><div class="layer" id="L-montaria"></div><canvas id="nightc" width="256" height="256" style="position:absolute;left:-4000px;top:-4000px;width:8000px;height:8000px;pointer-events:none"></canvas>
   <div class="layer" id="L-token"></div><div class="layer" id="L-nota"></div>
   <div id="cpin" hidden style="position:absolute;font-size:34px;line-height:1;pointer-events:none;z-index:9;transform-origin:50% 100%">📍</div>
   <canvas id="fogc" width="160" height="160" style="position:absolute;left:-5600px;top:-5600px;width:11200px;height:11200px;pointer-events:none"></canvas>
@@ -137,7 +138,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <button class="fab" id="menu">☰ Menu</button><button class="fab" id="rf" title="Recarregar imagens">⟳</button><button class="fab" id="au" title="Músicas e efeitos sonoros">🎵</button><button class="fab" id="cam" title="Câmera e tela do PC">📷</button><button class="fab" id="tab" title="Aba do Chrome com áudio">🌐</button><button class="fab" id="hj" hidden title="Chamar os jogadores para ajudar com a internet">🤝 Ajuda comunitária</button>
 <span id="st"></span>
 <button class="fab" id="inv">🔗 Convite</button><button class="fab" id="lt">⚡ Leve</button><button class="fab" id="hs" hidden title="Seu contrato de ajuda comunitária"></button>
-<div id="bar" hidden><span id="bn"></span><span id="bsz"></span><select id="bl" class="ho"></select><button id="bk" data-a="k"></button><button id="bhd" hidden data-a="hd" title="Esconder dos jogadores (você continua vendo, transparente)">👻</button><button id="bq" hidden data-a="q" title="Qualidade do áudio (kbps): toque para trocar">🎚</button><button id="bpr" hidden data-a="pr" title="Priorizar áudio: o vídeo atrasa de 3 a 6 s, mas o som não falha">🎧</button><button id="bau" hidden data-a="au" title="Som do vídeo (ligar/desligar)">🔇</button><button data-a="fl" title="Espelhar (flip) — tecla F">↔</button><button data-a="fm" title="Laço e imagens adicionais">🔗</button><button class="ho" data-a="-">−</button><button class="ho" data-a="+">+</button><button class="ho" data-a="r">↻</button><button class="ho" data-a="d">🗑</button></div>
+<div id="bar" hidden><span id="bn"></span><span id="bsz"></span><select id="bl" class="ho"></select><button id="bk" data-a="k"></button><button id="bhd" hidden data-a="hd" title="Esconder dos jogadores (você continua vendo, transparente)">👻</button><button id="bq" hidden data-a="q" title="Qualidade do áudio (kbps): toque para trocar">🎚</button><button id="bpr" hidden data-a="pr" title="Priorizar áudio: o vídeo atrasa de 3 a 6 s, mas o som não falha">🎧</button><button id="bau" hidden data-a="au" title="Som do vídeo (ligar/desligar)">🔇</button><button data-a="dup" title="Copiar imagem selecionada ao lado">⧉</button><button data-a="fl" title="Espelhar (flip) — tecla F">↔</button><button data-a="fm" title="Laço e imagens adicionais">🔗</button><button class="ho" data-a="-">−</button><button class="ho" data-a="+">+</button><button class="ho" data-a="r">↻</button><button class="ho" data-a="d">🗑</button></div>
 <div id="rost"></div>
 <div id="clk" hidden></div><div id="zm" title="Zoom da mesa — toque para voltar a 100%">100%</div>
 <div id="tm" hidden><div class="pn"><header><button class="sq" id="tmx" aria-label="Fechar">✕</button><h2>Horário do dia</h2></header>
@@ -242,7 +243,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div id="pop" hidden><div class="pn">
   <header><button class="sq" id="px" aria-label="Fechar">✕</button><button class="sq" id="pb" hidden aria-label="Voltar">‹</button><h2 id="pt">Menu</h2></header>
-  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="tm" id="mtm" style="margin-top:8px">🌙 Horário do dia</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><button class="mb" data-v="scn" id="mscn" style="margin-top:8px">🎬 Cenas</button><button class="mb" id="mlite" style="margin-top:8px">⚡ Modo leve</button><button class="mb" id="mlitePreset" style="margin-top:8px">⚙️ Preset do modo leve</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
+  <section id="v-home"><button class="mb" data-v="img">🖼 Imagens</button><div class="arow" id="colorRow" style="margin-top:8px"><label class="mb" style="display:flex;align-items:center;justify-content:space-between">🎨 Cor do meu contorno <input id="playerColor" type="color" value="#c39a45" style="width:42px;height:34px;padding:0;border:1px solid var(--ln);background:none"></label></div><button class="mb" data-v="draw" id="md" style="margin-top:8px">✏️ Desenhar no mapa</button><button class="mb" data-v="tm" id="mtm" style="margin-top:8px">🌙 Horário do dia</button><button class="mb" data-v="fog" id="mfog" style="margin-top:8px">☁️ Nuvem de guerra e portas</button><button class="mb" data-v="ruler" id="mr" style="margin-top:8px">📏 Medir distância</button><button class="mb" data-v="scn" id="mscn" style="margin-top:8px">🎬 Cenas</button><button class="mb" id="mlite" style="margin-top:8px">⚡ Modo leve</button><button class="mb" id="mlitePreset" style="margin-top:8px">⚙️ Preset do modo leve</button><div class="arow" id="mtprow" style="margin-top:8px"><button class="mb" id="mtp" style="flex:1" title="Ligar dois pontos: quem entra em um aparece no outro">🌀 Teleporte</button><button class="sq" data-v="tpl" title="Ver e apagar teleportes" style="width:48px;height:48px">🗑</button></div><button class="mb" data-v="perm" id="mp" style="margin-top:8px">🛡 Permissões de jogador</button><div class="arow" id="mcrow" style="margin-top:8px"><button class="mb" id="mcl" style="flex:1" title="Escolher uma imagem ou um ponto do mapa">📍 Chamar câmera</button><button class="sq" id="mcr" title="Chamar a câmera de todos agora" style="width:48px;height:48px">⟳</button><button class="sq" id="mcx" title="Remover o destino" style="width:48px;height:48px">✕</button></div><p class="hint" id="mch" style="margin:4px 2px 0;font-size:12px"></p></section>
   <section id="v-perm" hidden>
     <label class="ck"><input type="checkbox" data-p="mv"> Jogadores movem tokens e montarias</label>
     <label class="ck"><input type="checkbox" data-p="mg"> Jogadores movem imagens e grupos</label>
@@ -251,6 +252,9 @@ button{font:inherit;color:inherit;cursor:pointer}
     <label class="ck"><input type="checkbox" data-p="au"> Jogadores colocam músicas e efeitos sonoros</label>
     <label class="ck"><input type="checkbox" data-p="cv"> Jogadores abrem câmera, tela ou aba do Chrome</label>
     <label class="ck"><input type="checkbox" data-p="lk"> Jogadores colocam vídeos por link (YouTube ou arquivo) no mapa</label>
+    <label class="ck"><input type="checkbox" data-p="tc"> Jogadores escolhem a cor do contorno dos tokens</label>
+    <label class="ck"><input type="checkbox" data-p="tn"> Mostrar o nome de quem move um token</label>
+    <label class="ck"><input type="checkbox" data-p="cp"> Jogadores copiam imagens selecionadas</label>
     <h3 style="color:var(--br);font-family:Cinzel,serif">Co-mestres</h3><div id="plist"></div>
     <p class="hint">Co-mestre faz tudo que o mestre faz no mapa (mover, camadas, travar, apagar, desenhar). Só o host dá ou tira o cargo, e o cargo vale até o jogador sair da sala.</p>
   </section>
@@ -329,7 +333,9 @@ const host=roleChoice.host, HOST_PASS=roleChoice.pass, EMAIL=roleChoice.email;
 let ROOM=host?(localStorage['vttRoom']||=rnd(6)):roleChoice.room, KEY=host?(localStorage['vttKey']||=rnd(16)):'';
 let NAME=roleChoice.name,PH=null; // PH: verificador da senha do host (hash), guardado no HD junto da sala
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const P=()=>S.perm||{mv:1,mg:0,dr:0,up:0,au:0,cv:0,lk:0}, cmOf=id=>(S.cm||[]).includes(id), gm=()=>host||cmOf(myId), okP=k=>host||cmOf(myId)||P()[k]===1;
+const validPlayerColor=c=>/^#[0-9a-f]{6}$/i.test(String(c||''))?String(c).toLowerCase():'#c39a45';
+let PLAYER_COLOR=validPlayerColor(localStorage.vttPlayerColor||'#c39a45'),moveLabels=new Map(),moveLabelT=null;
+const P=()=>({mv:1,mg:0,dr:0,up:0,au:0,cv:0,lk:0,tc:1,tn:1,cp:0,...(S.perm||{})}), cmOf=id=>(S.cm||[]).includes(id), gm=()=>host||cmOf(myId), okP=k=>host||cmOf(myId)||P()[k]===1, canPlayerColor=()=>gm()||P().tc===1;
 const mine=i=>gm()||(!i.lv&&((i.l==='token'||i.l==='montaria')?P().mv!==0:(i.l!=='mapa'&&P().mg===1)));
 const canDraw=()=>gm()||P().dr===1;
 
@@ -339,7 +345,7 @@ const tx=async(s,m,f)=>{const d=await db;return new Promise((ok,er)=>{const t=d.
 
 let ownerSel='',S={items:[]}, cam={x:innerWidth/2,y:innerHeight/2,s:1}, sel=null, layerSel='token', typeSel='', lite=false, litePresetOnly=false, myId=null, rosterL=[], dm=false, dtool='pen', cur=null, fm=false, fPaint=false, fLast=null, ftool='c', fogD='', fSig='', fLastT=0, rm=false, rs=null, follow=false, share=false, dsg='', cfg=JSON.parse(localStorage.vttCfg||'null')||{img:1280,anim:'play'};
 let SCN={cur:'s1',def:'s1',list:[{id:'s1',n:'Cena 1'}]},SD={},camS={},BG=false,mySc=null; // cenas: SD guarda o estado de cada cena; S é a cena que este aparelho mostra
-const BGT=new Set(['mv','upd','dr','de','dc','fg','sc','ms','au','lk']); // pedidos de jogadores que podem ser de uma cena que o mestre não está vendo
+const BGT=new Set(['mv','upd','dup','dr','de','dc','fg','sc','ms','au','lk']); // pedidos de jogadores que podem ser de uma cena que o mestre não está vendo
 if(cfg.anim==='near')cfg.anim='play';else if(cfg.anim==='all')cfg.anim='full';
 const validLiteCfg=p=>p&&[480,720,1080,1440,2160,0].includes(+p.img)&&['play','full','stop'].includes(p.anim)?{img:+p.img,anim:p.anim}:null;
 function applyLitePreset(p){const v=validLiteCfg(p);if(!v)return false;const changed=JSON.stringify(cfg)!==JSON.stringify(v);cfg=v;localStorage.vttCfg=JSON.stringify(cfg);if(changed&&!host&&lite){dropLv();render();manage()}return true;}
@@ -487,6 +493,7 @@ const setSt=t=>$('#st').textContent=t;
 
 // ---------- renderização ----------
 const mkM=t=>{const m=document.createElement(t==='IFRAME'?'iframe':t==='VIDEO'?'video':'img');m.className='m';m.draggable=false;m.decoding='async';if(t==='VIDEO')Object.assign(m,{muted:true,loop:true,autoplay:true,playsInline:true});if(t==='IFRAME'){m.allow='autoplay; encrypted-media; picture-in-picture';m.setAttribute('frameborder','0')}return m};
+function showMoveLabel(i,n,c,d=1200){if(!i||i.l!=='token'||!okP('tn'))return;moveLabels.set(i.id,{n:String(n||'').slice(0,24),c:validPlayerColor(c),until:Date.now()+d});clearTimeout(moveLabelT);moveLabelT=setTimeout(()=>{const now=Date.now();for(const[id,v]of moveLabels)if(v.until<=now)moveLabels.delete(id);render()},d+40)}
 function render(){
   if(BG)return;
   const ids=new Set(S.items.map(i=>i.id));
@@ -501,7 +508,8 @@ function render(){
     if(i.lv)lvShow(e,m,i);else if(u){if(m.dataset.u!==u){m.src=u;m.dataset.u=u;e.classList.remove('ld');m.play&&m.play().catch(()=>{})}}else{e.classList.add('ld');m.removeAttribute('src');delete m.dataset.u;let g=e.querySelector('.pg');if(!g){g=document.createElement('div');g.className='pg';g.innerHTML='<span class="t"></span><div class="pb"><i></i></div>';e.append(g)}pgSet(g,i.a);want(i.a)}
     Object.assign(e.style,{left:i.x-i.w/2+'px',top:i.y-i.h/2+'px',width:i.w+'px',height:i.h+'px'});
     m.style.transform=(i.r||i.fl)?`rotate(${i.r||0}deg)${i.fl?' scaleX(-1)':''}`:'';
-    e.classList.toggle('sel',i.id===sel);e.classList.toggle('gm',!!(i.g&&gsel&&i.g===gsel&&i.id!==sel));e.classList.toggle('lk',!!i.k);e.classList.toggle('hd',!!i.hd);
+    e.classList.toggle('sel',i.id===sel);e.classList.toggle('gm',!!(i.g&&gsel&&i.g===gsel&&i.id!==sel));e.classList.toggle('lk',!!i.k);e.classList.toggle('hd',!!i.hd);e.style.setProperty('--selc',canPlayerColor()?PLAYER_COLOR:'#c39a45');
+    const ml=moveLabels.get(i.id),alive=ml&&ml.until>Date.now();let mle=e.querySelector('.mvlabel');if(alive){if(!mle){mle=document.createElement('div');mle.className='mvlabel';e.append(mle)}mle.textContent=ml.n;mle.style.setProperty('--mc',ml.c)}else if(mle)mle.remove();
     let H=e.querySelector('.hud');
     if(i.l==='token'){
       if(!H){H=document.createElement('div');H.className='hud';e.append(H)}
@@ -512,7 +520,7 @@ function render(){
   }
   const it=S.items.find(i=>i.id===sel),show=it&&(mine(it)||(it.lv&&!host));$('#bar').hidden=!show;
   if(show){$('#bn').textContent=it.n+(it.g?' 🔗':'');$('#bsz').textContent=sizeTxt(it);$('#bl').value=it.l;$('#bk').textContent=it.k?'🔓':'🔒';$('#bk').hidden=(!gm()&&it.l==='mapa')||!mine(it);{const lp=!host&&!!it.lv,sc=lvPr.get(it.lv)||0,b=$('#bpr');b.hidden=!lp;b.classList.toggle('on',!!sc);b.textContent=sc?'🎧 '+sc+'s':'🎧';const q=$('#bq');q.hidden=!lp;const kb=lvQ.get(it.lv)||128;q.textContent='🎚 '+kb+'k';q.title=kb>128?'Qualidade do áudio: acima de 128k o som extra vem de outro jogador (alivia o mestre). Toque para trocar.':'Qualidade do áudio (kbps): toque para trocar'}const iv=!!it.yt||(kinds.get(it.a)||it.m).startsWith('video');$('#bau').hidden=!(gm()&&iv);$('#bau').textContent=it.au?'🔊':'🔇'}
-  document.querySelectorAll('.ho').forEach(e=>e.hidden=!gm());$('#bhd').hidden=!host;
+  document.querySelectorAll('.ho').forEach(e=>e.hidden=!gm());$('#bhd').hidden=!host;const dbtn=$('#bar [data-a="dup"]');if(dbtn)dbtn.hidden=!okP('cp');
   if(host&&live.size)for(const[id,L]of live)if(!L.pend&&!L.parked&&!Object.values(SD).some(o=>(o.items||[]).some(i=>i.lv===id))){if(L.owner){L.parked=true;setTimeout(lvUI,0)}else setTimeout(()=>lvStop(id),0)} // apagar o item devolve a câmera do jogador ao painel
   $('#cam').hidden=$('#tab').hidden=!okP('cv');if(!okP('cv')){$('#cp').hidden=true;$('#tp').hidden=true} // item apagado: encerra a transmissão
   const sg=(S.draw||[]).map(s=>s.id).join();if(sg!==dsg){dsg=sg;drawAll()}
@@ -521,11 +529,12 @@ function render(){
 }
 // grid infinito: o #grid só cobre a área visível (mais uma folga) e acompanha a câmera, sempre alinhado aos múltiplos de 70
 const gridUpd=()=>{const g=$('#grid').style,G=70,s=cam.s;g.display=G*s<7?'none':'';g.left=Math.floor(-cam.x/s/G)*G-G+'px';g.top=Math.floor(-cam.y/s/G)*G-G+'px';g.width=Math.ceil(innerWidth/s/G)*G+3*G+'px';g.height=Math.ceil(innerHeight/s/G)*G+3*G+'px'};
-let camQ=0,camT=0,lodT=0,dwT=0,lodK=0,lodSlow=0,lodLast=0,lodCool=0;const bigM=new Map(),lodS=new Map(); // lodS: id -> {hi,lo,mode} (versões do mapa para o mestre)
+let camQ=0,camT=0,lodT=0,dwT=0,lodK=0,lodSlow=0,lodLast=0,lodCool=0,nightCamT=0;const bigM=new Map(),lodS=new Map(); // lodS: id -> {hi,lo,mode} (versões do mapa para o mestre)
 let zoomBusy=false,zoomIdleT=0;
-const flushCam=()=>{camQ=0;lodMove();const w=$('#world');w.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;w.style.setProperty('--zs',cam.s);w.style.willChange='transform';clearTimeout(camT);camT=setTimeout(()=>{w.style.willChange=''},220);clearTimeout(lodT);lodT=setTimeout(()=>lodTick(),600);clearTimeout(dwT);dwT=setTimeout(()=>lodTick(true),2500);gridUpd();if(rs||rem.size)drawRuler();callPin();zmUI()};
+const nightCamRefresh=()=>{clearTimeout(nightCamT);nightCamT=setTimeout(()=>nightDraw(),55)};
+const flushCam=()=>{camQ=0;lodMove();const w=$('#world');w.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;w.style.setProperty('--zs',cam.s);w.style.willChange='transform';clearTimeout(camT);camT=setTimeout(()=>{w.style.willChange=''},220);clearTimeout(lodT);lodT=setTimeout(()=>lodTick(),600);clearTimeout(dwT);dwT=setTimeout(()=>lodTick(true),2500);gridUpd();nightCamRefresh();if(rs||rem.size)drawRuler();callPin();zmUI()};
 const applyCam=()=>{if(!camQ)camQ=requestAnimationFrame(flushCam)}; // vários eventos de roda/arrasto no mesmo quadro viram uma só atualização
-addEventListener('resize',gridUpd);gridUpd();
+addEventListener('resize',()=>{gridUpd();nightCamRefresh()});gridUpd();
 const toW=(cx,cy)=>({x:(cx-cam.x)/cam.s,y:(cy-cam.y)/cam.s});
 function zoomMax(){
   let cap=4,known=false;
@@ -1419,7 +1428,7 @@ const SCOPED=new Set(['state','mv','ms']);let ws;const send=o=>{if(host&&o.t==='
 function connect(){
   if(!location.host||!/^https?:$/.test(location.protocol)){setSt('Abra pelo servidor (npm start e http://localhost:4321), não pelo arquivo.');return}
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.binaryType='arraybuffer';
-  ws.onopen=()=>{setSt('Conectando…');send(host?{t:'host',room:ROOM,key:KEY,pass:HOST_PASS,ph:PH,name:NAME}:{t:'join',room:ROOM,name:NAME,email:EMAIL})};
+  ws.onopen=()=>{setSt('Conectando…');send(host?{t:'host',room:ROOM,key:KEY,pass:HOST_PASS,ph:PH,name:NAME,email:EMAIL,color:PLAYER_COLOR}:{t:'join',room:ROOM,name:NAME,email:EMAIL,color:PLAYER_COLOR})};
   ws.onmessage=ev=>{
     if(typeof ev.data!=='string')return host?upChunk(ev.data,null):chunk(ev.data);
     const m=JSON.parse(ev.data);
@@ -1446,6 +1455,7 @@ function connect(){
     if(host&&m.from&&m.t==='memq')whoOf(m.from).then(async f=>send({t:'tell',to:m.from,d:{mem:{sc:m.sc||'_',d:await memRead(f,m.sc)}}}));
     if(host&&m.t==='tm'&&cmOf(m.from)&&m.tm&&typeof m.tm==='object'){const t=m.tm;inSc(m.sc,()=>{S.tm={h:Math.min(24,Math.max(0,+t.h||0)),dk:Math.min(1,Math.max(0,+t.dk||0)),sp:[0,1,.2,.1].includes(+t.sp)?+t.sp:0,clk:t.clk?1:0,clkm:t.clkm===0?0:1,t0:Date.now()};commit();fogTick(true)})}
     if(m.t==='roster'){rosterL=m.list;if(host)for(const L of[...live.values()])if(L.owner&&!rosterL.some(x=>x.id===L.owner))lvStop(L.id);rostUI();permUI();if(host&&!$('#pop').hidden&&!$('#v-scn').hidden)scnUI();if(host){if(rosterL.some(x=>x.id))for(const k of[...hlp.keys()])if(!rosterL.some(x=>x.id===k))hlp.delete(k);hjUI()}if(host&&aList().length)commit()} // commit renova o relógio dos jogadores novos
+    if(m.t==='dup'&&host){const i=S.items.find(i=>i.id===m.id),g=cmOf(m.from);if(i&&(g||P().cp===1))duplicateItem(i,false)}
     if(m.t==='upd'&&host){const i=S.items.find(i=>i.id===m.id),g=cmOf(m.from);
       if(i&&(g||(P().mv!==0&&(i.l==='token'||i.l==='montaria')))){applyP(i,m.p||{},g);if(g&&m.p&&m.p.l&&store.move)store.move(i.a,i.l).catch(()=>{});S.items=S.items.filter(x=>!x.del);render();commit()}}
     if(host&&m.from&&(m.t==='dr'||m.t==='de'||m.t==='dc')){
@@ -1479,7 +1489,7 @@ function connect(){
     if(m.t==='joined'){myId=m.id;memG=new Uint8Array(N*N);memD='';send({t:'memq'});mySc=m.sc===undefined?null:m.sc;startP2P();if(m.state){S=m.state;if(!host)applyLitePreset(S.litePreset)}callCheck();if(myHelp.on)hcSend();hcCheck();setSt(m.hostOn?'Conectado à sala '+ROOM:'Anfitrião offline');render();audSync()}
     if(m.t==='host-status'&&!host){if(m.on)startP2P();setSt(m.on?'Conectado à sala '+ROOM:'Anfitrião offline');asked.clear();aReq.clear();fly.clear();queue=[];render()}
     if(m.t==='state'&&!host){if(m.sc!==undefined)mySc=m.sc;S=m.state||{items:[]};applyLitePreset(S.litePreset);if(m.go){enterScene();memG=new Uint8Array(N*N);memD='';fSig='';send({t:'memq'})}callCheck();hcCheck();aSkew=S.au&&S.au.now?S.au.now-Date.now():(aSkew??0);render();audSync()}
-    if(m.t==='mv'){const i=S.items.find(i=>i.id===m.id);
+    if(m.t==='mv'){const i=S.items.find(i=>i.id===m.id);if(i&&(m.n||m.c))showMoveLabel(i,m.n||'Jogador',m.c||'#c39a45');
       if(i&&!(drag&&drag.it===i)&&(!host||(!i.k&&((m.tp&&tpDestOk(m.x,m.y))||(m.xs&&xsOk(m))||!crossBlocked(i.x,i.y,m.x,m.y))&&(cmOf(m.from)||((i.l==='token'||i.l==='montaria')?P().mv!==0:(i.l!=='mapa'&&P().mg===1)))))){if(host&&!m.end&&!dragFrom.has(i.id))dragFrom.set(i.id,{x:i.x,y:i.y});
         const sx0=m.end?(dragFrom.get(i.id)||{x:i.x,y:i.y}):null;if(m.end)dragFrom.delete(i.id);
         i.x=m.x;i.y=m.y;if(host&&m.xs&&m.end&&tpXs(i,m.xs,m.from))return;
@@ -1487,7 +1497,7 @@ function connect(){
         if(host&&m.end&&m.from&&!m.tp&&!m.xs&&isTok(i)){const td=tpTry(i,sx0.x,sx0.y,true); // portais invisíveis: só o mestre sabe onde estão
           if(td){if(td.xs){if(tpXs(i,td.xs,m.from))return}else{i.x=td.x;i.y=td.y;delete i.fr;send({t:'tell',to:m.from,d:{cam:{x:td.x,y:td.y}}})}}}
         render();
-        if(host){if(m.end)commit();else send({t:'mv',id:m.id,x:m.x,y:m.y,from:m.from})}}}
+        if(host){if(m.end)commit();else send({t:'mv',id:m.id,x:m.x,y:m.y,n:m.n,c:m.c,from:m.from})}}}
   }
   ws.onclose=()=>{setSt('Reconectando…');setTimeout(connect,2000)};
 }
@@ -1515,7 +1525,7 @@ vp.addEventListener('pointerdown',e=>{
   if(it&&mine(it)){
     tap={id:it.id,hud:!!e.target.closest('.hud')};
     if(it.k){sel=null;drag={pan:true,x:x0,y:y0,x0,y0,moved:false}}
-    else{sel=it.id;const w=toW(x0,y0);drag={it,dx:it.x-w.x,dy:it.y-w.y,x0,y0,moved:false,sx:it.x,sy:it.y,mates:it.g?S.items.filter(m=>m!==it&&m.g===it.g&&mine(m)&&!m.k).map(m=>({m,x:m.x,y:m.y})):[]};if(rm&&follow)rs={p:[{x:it.x,y:it.y},{x:it.x,y:it.y}]}}
+    else{sel=it.id;const w=toW(x0,y0);if(isTok(it))showMoveLabel(it,NAME,PLAYER_COLOR);drag={it,dx:it.x-w.x,dy:it.y-w.y,x0,y0,moved:false,sx:it.x,sy:it.y,mates:it.g?S.items.filter(m=>m!==it&&m.g===it.g&&mine(m)&&!m.k).map(m=>({m,x:m.x,y:m.y})):[]};if(rm&&follow)rs={p:[{x:it.x,y:it.y},{x:it.x,y:it.y}]}}
   }else{
     sel=null;drag={pan:true,x:x0,y:y0,x0,y0,moved:false};
     // transmissão ao vivo: qualquer jogador seleciona (em qualquer camada, mesmo por baixo de outros itens) para ajustar o áudio
@@ -1542,7 +1552,7 @@ vp.addEventListener('pointermove',e=>{
   if(drag.pan){cam.x+=e.clientX-drag.x;cam.y+=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;applyCam()}
   else if(drag.moved){const w=toW(e.clientX,e.clientY),i=drag.it;const nx=w.x+drag.dx,ny=w.y+drag.dy;if(!crossBlocked(i.x,i.y,nx,ny)){i.x=nx;i.y=ny}for(const q of drag.mates||[]){q.m.x=q.x+(i.x-drag.sx);q.m.y=q.y+(i.y-drag.sy)}render();
     if(rm&&follow&&rs){const n=rs.p.length;rs.p[n-1]={x:i.x,y:i.y};const q=rs.p[n-2];if(Math.hypot(i.x-q.x,i.y-q.y)>35&&n<60)rs.p.push({x:i.x,y:i.y});drawRuler();shareR()}
-    if(Date.now()-lastMv>60){lastMv=Date.now();send({t:'mv',id:i.id,x:i.x,y:i.y});for(const q of drag.mates||[])send({t:'mv',id:q.m.id,x:q.m.x,y:q.m.y})}}
+    if(Date.now()-lastMv>60){lastMv=Date.now();send({t:'mv',id:i.id,x:i.x,y:i.y,n:NAME,c:PLAYER_COLOR});for(const q of drag.mates||[])send({t:'mv',id:q.m.id,x:q.m.x,y:q.m.y,n:NAME,c:PLAYER_COLOR})}}
 });
 const up=e=>{
   ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;endStroke();endFog();
@@ -1555,7 +1565,7 @@ const up=e=>{
   if(drag&&!drag.pan&&drag.moved){const i=drag.it;
     if(isTok(i)){if(e.shiftKey)i.fr=1;else{delete i.fr;const sx=cc(i.x),sy=cc(i.y);if(!crossBlocked(i.x,i.y,sx,sy)){i.x=sx;i.y=sy}}}
     if(rm&&follow&&rs){rs.p[rs.p.length-1]={x:i.x,y:i.y};drawRuler()}
-    const td=tpTry(i,drag.sx,drag.sy);if(td&&td.xs){if(host)tpXs(i,td.xs,null)}else if(td){tpGo(i,td);delete i.fr}for(const q of drag.mates||[]){q.m.x=q.x+(i.x-drag.sx);q.m.y=q.y+(i.y-drag.sy);send({t:'mv',id:q.m.id,x:q.m.x,y:q.m.y,end:true})}send({t:'mv',id:i.id,x:i.x,y:i.y,end:true,tp:td&&!td.xs?1:undefined,xs:td&&td.xs?td.xs:undefined,fr:i.fr?1:undefined});if(host)commit()}
+    const td=tpTry(i,drag.sx,drag.sy);if(td&&td.xs){if(host)tpXs(i,td.xs,null)}else if(td){tpGo(i,td);delete i.fr}for(const q of drag.mates||[]){q.m.x=q.x+(i.x-drag.sx);q.m.y=q.y+(i.y-drag.sy);send({t:'mv',id:q.m.id,x:q.m.x,y:q.m.y,n:NAME,c:PLAYER_COLOR,end:true})}send({t:'mv',id:i.id,x:i.x,y:i.y,n:NAME,c:PLAYER_COLOR,end:true,tp:td&&!td.xs?1:undefined,xs:td&&td.xs?td.xs:undefined,fr:i.fr?1:undefined});if(host)commit()}
   if(rm&&follow&&rs&&drag&&!drag.pan&&!drag.moved){rs=null;drawRuler()}
   if(rm&&rs)shareR(true);
   drag=null;tap=null;render();save();
@@ -1589,9 +1599,10 @@ window.addEventListener('keydown', e => {
   }
   if (moved) {
     e.preventDefault();
+    if(isTok(it))showMoveLabel(it,NAME,PLAYER_COLOR);
     if (isTok(it)) { if (e.shiftKey) it.fr = 1; else { delete it.fr; it.x = cc(it.x); it.y = cc(it.y); } }
     render();
-    const td = tpTry(it, ox, oy); if (td && td.xs) { if (host) tpXs(it, td.xs, null); } else if (td) { tpGo(it, td); delete it.fr; } send({ t: 'mv', id: it.id, x: it.x, y: it.y, end: true, tp: td && !td.xs ? 1 : undefined, xs: td && td.xs ? td.xs : undefined, fr: it.fr ? 1 : undefined });
+    const td = tpTry(it, ox, oy); if (td && td.xs) { if (host) tpXs(it, td.xs, null); } else if (td) { tpGo(it, td); delete it.fr; } send({ t: 'mv', id: it.id, x: it.x, y: it.y, n:NAME, c:PLAYER_COLOR, end: true, tp: td && !td.xs ? 1 : undefined, xs: td && td.xs ? td.xs : undefined, fr: it.fr ? 1 : undefined });
     if (host) commit();
     return;
   }
@@ -1710,6 +1721,7 @@ function patch(id,p){
 }
 $('#bl').append(...LAYERS.map(([k,n])=>new Option(n,k)));
 $('#bl').onchange=e=>patch(sel,{l:e.target.value});
+function duplicateItem(i,request=true){if(!i||i.l==='mapa')return toast('Selecione uma imagem, token ou prop para copiar.');if(!gm()&&!okP('cp'))return toast('O mestre não liberou a cópia de imagens.');if(!host&&request){send({t:'dup',id:i.id});return toast('Pedido de cópia enviado ao mestre.')}const c={...i,id:uid(),x:i.x+Math.max(35,i.w*.65),y:i.y+Math.max(35,i.h*.65),n:(i.n||'Imagem')+' (cópia)',g:''};delete c.del;S.items.push(c);sel=c.id;render();commit();toast('Imagem copiada ao lado.');}
 $('#bar').onclick=e=>{
   const i=S.items.find(i=>i.id===sel),a=e.target.dataset.a;if(!i||!a)return;
   if(a==='pr')return lvPrio(i);
@@ -1718,6 +1730,7 @@ $('#bar').onclick=e=>{
   if(a==='fl'&&mine(i))return patch(i.id,{fl:i.fl?0:1});
   if(a==='k'&&mine(i))return patch(i.id,{k:i.k?0:1});
   if(a==='hd'&&host){patch(i.id,{hd:i.hd?0:1});return toast(i.hd?'Token escondido dos jogadores.':'Token visível para todos.')}
+  if(a==='dup')return duplicateItem(i);
   if(!gm())return;
   if(a==='au')return patch(i.id,{au:i.au?0:1});
   if(a==='+'||a==='-'){const f=a==='+'?1.15:1/1.15;patch(i.id,{w:i.w*f,h:i.h*f});toast('📏 '+sizeTxt(i))}
@@ -1735,12 +1748,13 @@ $('#sw').oninput=e=>{const k=e.target.dataset.k;if(k)patch($('#sw').dataset.id,{
 
 // ---------- menu e biblioteca de imagens ----------
 const view=v=>{['home','img','perm','tpl','scn'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#pb').hidden=v==='home';$('#pt').textContent={img:'Imagens',perm:'Permissões',tpl:'Teleportes',scn:'Cenas',home:'Menu'}[v];
-  $('#mp').hidden=!host;$('#mscn').hidden=!host;$('#mcrow').hidden=!host;$('#mch').hidden=!host;if(host)callUI();$('#md').hidden=!canDraw();$('#mfog').hidden=!gm();$('#mtm').hidden=!gm();$('#mtprow').hidden=!host;
+  $('#mp').hidden=!host;$('#mscn').hidden=!host;$('#mcrow').hidden=!host;$('#mch').hidden=!host;$('#colorRow').hidden=!canPlayerColor();if(host)callUI();$('#md').hidden=!canDraw();$('#mfog').hidden=!gm();$('#mtm').hidden=!gm();$('#mtprow').hidden=!host;
   if(v==='img'){const ok=gm()||P().up===1;$('#lib').hidden=!host;$('.up').hidden=!ok;
     if(host)lib();else $('#fsn').textContent=ok?'Os arquivos enviados vão para a pasta do mestre e entram no mapa.':'O mestre ainda não liberou o envio de imagens.'}
   if(v==='perm')permUI();if(v==='tpl')tpUI();if(v==='scn'&&host){scnUI();scMaps()}};
 const pop=o=>{$('#pop').hidden=!o;if(o)view('home')};
 $('#menu').onclick=()=>pop(true);$('#px').onclick=()=>pop(false);$('#pb').onclick=()=>view('home');
+$('#playerColor').value=PLAYER_COLOR;$('#playerColor').oninput=e=>{if(!canPlayerColor())return;PLAYER_COLOR=validPlayerColor(e.target.value);localStorage.vttPlayerColor=PLAYER_COLOR;if(ws&&ws.readyState===1)send({t:'color',color:PLAYER_COLOR});render()};
 $('#pop').onclick=e=>{if(e.target.id==='pop')pop(false)};
 $('#v-home').onclick=e=>{const v=e.target.dataset.v;if(v==='draw'){pop(false);startDraw()}else if(v==='tm'){pop(false);openTm()}else if(v==='fog'){pop(false);startFog()}else if(v==='ruler'){pop(false);startRuler()}else if(v)view(v)};
 const chipRow=(el,items,get,set)=>{el.innerHTML='';for(const[k,n]of items){const b=document.createElement('button');b.textContent=n;b.classList.toggle('on',k===get());b.onclick=()=>{set(k);[...el.children].forEach(c=>c.classList.toggle('on',c===b));if(host)lib()};el.append(b)}};
@@ -1826,7 +1840,7 @@ function refreshAll(){dropLv();if(host){idx=null;commit()}else{startP2P();send({
 $('#rf').onclick=refreshAll;
 function rostUI(){
   const nmS=id=>{const s=host&&SCN.list.find(x=>x.id===id);return s?s.n:''};
-  $('#rost').innerHTML=(S.sn?`<div>🎬 ${esc(S.sn)}</div>`:'')+rosterL.map(p=>`<div class="${p.on?'':'off'}"${host&&whoMap.get(p.id)?` title="${esc(whoMap.get(p.id).email)}"`:''}>${p.h?'👑':cmOf(p.id)?'⭐':'●'} ${esc(p.n)}${host&&SCN.list.length>1&&!p.h&&nmS(p.sc)?' <small>· '+esc(nmS(p.sc))+'</small>':''}</div>`).join('')
+  $('#rost').innerHTML=(S.sn?`<div>🎬 ${esc(S.sn)}</div>`:'')+rosterL.map(p=>`<div class="${p.on?'':'off'}"${host&&whoMap.get(p.id)?` title="${esc(whoMap.get(p.id).email)}"`:''}><span class="rostName" style="--pc:${validPlayerColor(p.c)}">${p.h?'👑':cmOf(p.id)?'⭐':'●'} ${esc(p.n)}${host&&SCN.list.length>1&&!p.h&&nmS(p.sc)?' <small>· '+esc(nmS(p.sc))+'</small>':''}</span></div>`).join('')
 }
 function permUI(){
   const p=P();document.querySelectorAll('#v-perm [data-p]').forEach(c=>c.checked=!!p[c.dataset.p]);
@@ -1994,20 +2008,21 @@ function curHour(){const t=S.tm;if(!t)return null;const h=((+t.h||0)+(+t.sp||0)*
 function hhmm(h){return String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor((h%1)*60)).padStart(2,'0')}
 function clkUI(){const el=$('#clk'),h=curHour();if(h===null||(gm()?S.tm.clkm===0:S.tm.clk===0)){el.hidden=true;return}el.hidden=false;const s=(dayCurve(h)>.5?'🌙 ':'☀️ ')+hhmm(h);if(el.textContent!==s)el.textContent=s}
 function nightDraw(){
-  const x=$('#nightc').getContext('2d'),t=S.tm,h=curHour();
-  if(h===null||!(t.dk>0)){x.clearRect(0,0,N,N);$('#nightc').style.display='none';nightOut();return}
-  const dc=dayCurve(h),a0=dc*t.dk;if(a0<.01){x.clearRect(0,0,N,N);$('#nightc').style.display='none';nightOut();return}
-  const m=Math.min(1,Math.max(0,(dc-.3)/.6)),col=[255+(8-255)*m,150+(14-150)*m,70+(48-70)*m],im=x.createImageData(N,N),D=im.data;
-  for(let i=0;i<N*N;i++){
-    if(fogG[i]&16)continue; // interior não escurece
-    const o=i*4,a=a0*(1-nightV[i]/255*.95);D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=Math.round(a*255);
+  const canvas=$('#nightc'),x=canvas.getContext('2d'),t=S.tm,h=curHour(),W=8000,PX=256;
+  const clear=()=>{x.clearRect(0,0,PX,PX);canvas.style.display='none';nightOut()};
+  if(h===null||!(t.dk>0)){clear();return}
+  const dc=dayCurve(h),a0=dc*t.dk;if(a0<.01){clear();return}
+  const center=toW(innerWidth/2,innerHeight/2),left=Math.floor((center.x-4000)/70)*70,top=Math.floor((center.y-4000)/70)*70;
+  canvas.style.left=left+'px';canvas.style.top=top+'px';canvas.style.width=W+'px';canvas.style.height=W+'px';
+  const m=Math.min(1,Math.max(0,(dc-.3)/.6)),col=[255+(8-255)*m,150+(14-150)*m,70+(48-70)*m],im=x.createImageData(PX,PX),D=im.data;
+  for(let py=0;py<PX;py++)for(let px=0;px<PX;px++){
+    const wx=left+(px+.5)*W/PX,wy=top+(py+.5)*W/PX,c=cellOf(wx,wy),v=c>=0?fogG[c]:0,lv=c>=0?nightV[c]:0;
+    if(v&16)continue;
+    const o=(py*PX+px)*4,a=a0*(1-lv/255*.95);D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=Math.round(a*255);
   }
-  x.putImageData(im,0,0);$('#nightc').style.display='';nightOut(col,a0);
+  x.putImageData(im,0,0);canvas.style.display='';nightOut(col,a0);
 }
-function nightOut(col,a){ // fora da grade de 11200 px o véu usa a mesma cor e escuridão, para a noite valer no mapa inteiro
-  const c=col&&a>.01?'rgba('+col.map(Math.round).join(',')+','+a.toFixed(3)+')':'transparent';
-  for(const id of['ns1','ns2','ns3','ns4']){const e=$('#'+id);e.style.background=c;e.style.display=c==='transparent'?'none':''}
-}
+function nightOut(){for(const id of['ns1','ns2','ns3','ns4']){const e=$('#'+id);if(e)e.style.display='none'}}
 function openTm(){const t=S.tm||{h:12,dk:.8,sp:0,clk:1},h=curHour();$('#tmh').value=h===null?t.h:h;$('#tmd').value=Math.round((t.dk||0)*100);$('#tms').value=String(t.sp||0);$('#tmk').checked=t.clk!==0;$('#tmkm').checked=t.clkm!==0;$('#tmc').textContent=hhmm(+$('#tmh').value);$('#tm').hidden=false}
 function tmSet(){
   const tm={h:+$('#tmh').value,dk:Math.min(1,Math.max(0,(+$('#tmd').value||0)/100)),sp:+$('#tms').value||0,clk:$('#tmk').checked?1:0,clkm:$('#tmkm').checked?1:0,t0:Date.now()};
