@@ -2208,7 +2208,7 @@ function fogApply(w){
     else if(ftool==='r')fogG[i]=v&24; // revelar mantém parede e interior
     else if(ftool==='d'&&(v&1)&&isEdge(X,Y))fogG[i]=v|2; // porta só no contorno da nuvem
     else if(ftool==='x')fogG[i]=v&25;
-    else if(ftool==='w')fogG[i]=v|8;
+    else if(ftool==='w')fogG[i]=v|1|8; // parede também pertence à nuvem: escurece para jogadores e fica visível ao mestre
     else if(ftool==='y')fogG[i]=v&~8;
     else if(ftool==='i')fogG[i]=v|16;
     else if(ftool==='n')fogG[i]=v&~16;
@@ -2217,6 +2217,7 @@ function fogApply(w){
 }
 function endFog(){
   if(!fPaint)return;fPaint=false;const d=fogEnc(fogG);S.fog={d};fogD=d;
+  fSig='';
   if(host)commit();else send({t:'fg',d});fogTick(true);
 }
 function startFog(){if(!gm())return;stopRuler();dm=false;cur=null;$('#dt').hidden=true;fm=true;$('#ft').hidden=false;$('#fvz').textContent=S.vz==='i'?'👁 Visão: individual':'👁 Visão: compartilhada';vp.style.cursor='crosshair';sel=null;render()}
