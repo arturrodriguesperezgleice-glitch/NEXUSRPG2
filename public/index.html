@@ -2153,7 +2153,7 @@ function lightCalc(){ // luz: a nuvem bloqueia; só atravessa porta aberta; pare
     const ok=lightOk(i),R=Math.min(+i.lr||6,20),cone=i.lt==='f',half=cone?Math.min(Math.max(+i.la||60,10),360)/2*Math.PI/180:Math.PI,a0=((i.r||0)-90)*Math.PI/180,n=cone?Math.max(8,Math.round(q.rays*half/Math.PI)):q.rays,c0=cellOf(i.x,i.y);
     for(let k=0;k<n;k++){
       const ang=cone?a0-half+2*half*k/(n-1):2*Math.PI*k/n,dx=Math.cos(ang),dy=Math.sin(ang);
-      let through=c0>=0&&(g[c0]&1)>0; // token já dentro da nuvem ilumina ao redor
+      let through=true; // a lanterna pode sair do token e entrar na nuvem; paredes e portas fechadas continuam bloqueando
       for(let d=0;d<=R;d+=q.step){
         const c=cellOf(i.x+dx*d*70,i.y+dy*d*70);if(c<0)break;const v=g[c];
         if((v&8)||closedDoor(v))break;
@@ -2168,8 +2168,12 @@ function fogDraw(){
   const x=$('#fogc').getContext('2d'),im=x.createImageData(N,N),D=im.data,G=gm();let any=0;
   for(let i=0;i<N*N;i++){
     const v=fogG[i],o=i*4;let r=0,g=0,b=0,a=0;
-    if(v&1){if(fogL[i]){if(G){r=255;g=210;b=90;a=40}}else if(!G&&memG[i]){r=70;g=72;b=82;a=150} // lembrado: cinza, o mapa aparece escurecido
-      else{r=8;g=6;b=12;a=G?150:255}}                                                              // nunca visto: preto
+    if(v&1){
+      if(G){r=70;g=72;b=82;a=150} // o mestre sempre vê a área da nuvem em cinza
+      else if(fogL[i]){a=0} // a lanterna revela a célula ao jogador
+      else if(memG[i]){r=70;g=72;b=82;a=150} // memória compartilhada/individual: cinza
+      else{r=8;g=6;b=12;a=255} // área não iluminada: preto para o jogador
+    }
     if(G&&(v&16)&&!(v&1)){r=80;g=170;b=255;a=45}
     if(G&&(v&8)){r=140;g=95;b=55;a=210}
     if(G&&(v&2)){if(v&4){r=60;g=200;b=90;a=190}else{r=210;g=70;b=40;a=220}}
